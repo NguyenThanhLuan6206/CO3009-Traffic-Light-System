@@ -1,8 +1,32 @@
+# Build directories and artifacts
 Debug/
 Release/
+build/
 *.o
 *.d
 *.elf
+*.bin
+*.hex
 *.map
 *.su
+*.list
+*.lst
+
+# STM32CubeIDE / Eclipse / STM32CubeMX local & cache files
 .metadata/
+.settings/
+.mxproject
+mx.scratch
+*.launch
+
+# Proteus local workspace and backup files
+*.workspace
+*.pdsbak
+Backup Of *
+Last Loaded *
+
+# OS / Editor files
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/

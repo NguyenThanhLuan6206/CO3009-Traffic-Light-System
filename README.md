@@ -37,3 +37,6 @@ This is an intersection traffic light system project utilizing the STM32F103RB m
   * **Button 4 (`D10`):** Click to save (`RED_SAVE` / `AMBER_SAVE` / `GREEN_SAVE`) and advance to the next stage.
   * **Button 1 (`D7`):** Click to skip saving the current light and advance to the next stage.
   * After `TUN_GREEN`, the system runs `TUN_AUTO_BALANCE` (enforcing `Red = Amber + Green`) and `TUN_VALIDATION` (displaying `VALID` or `INVALID` on the LCD for `1.5s` before returning to `AUTO_INIT`).
+* **System Reset (`USER_BUTTON` on `PC13`):**
+  * Pressing and holding the on-board `USER` button (`PC13`) in any mode transitions the system to `SYS_INIT` and holds **both roads at RED** (`R1:RED | R2:RED`) for as long as the button is held.
+  * Releasing `PC13` resets the durations to their default values (`Red = 5s`, `Amber = 2s`, `Green = 3s`) and starts Automatic Mode (`AUTO_INIT`).

@@ -3,17 +3,19 @@
 
 \DeclareOption*{\PassOptionsToClass{\CurrentOption}{article}}
 \ProcessOptions\relax
-\LoadClass[12pt,a4paper]{article}
+\LoadClass[11pt,a4paper]{article}
 
 \RequirePackage[utf8]{vntex,inputenc}
 \RequirePackage{anyfontsize,amsmath,amssymb}
 \RequirePackage[T5]{fontenc}
+\IfFileExists{mathptmx.sty}{\RequirePackage{mathptmx}}{\renewcommand{\rmdefault}{ptm}}
 
 \RequirePackage{geometry,graphicx,indentfirst,setspace}
 \RequirePackage{booktabs}
 \RequirePackage[center]{caption}
 
-\RequirePackage{array,longtable,multicol,multirow,tabularx}
+\RequirePackage{array,longtable,multicol,multirow,tabularx,ltablex}
+\keepXColumns
 \RequirePackage[table]{xcolor}
 \RequirePackage{titlesec}
 \RequirePackage{fancyhdr,hyperref}
@@ -28,21 +30,35 @@
 \definecolor{tableheader}{HTML}{D9E2F3}
 \definecolor{guidecolor}{HTML}{7F7F7F}
 
-% Page geometry
+% Page geometry (measurements in centimeters: cm)
+% Word margins: Top = 2cm, Bottom = 2cm, Left = 2cm, Right = 2cm
+% Header from Top = 1.25cm  => top - (headheight + headsep) = 2cm - (0.5cm + 0.25cm) = 1.25cm
+% Footer from Bottom = 1.25cm => bottom - footskip = 2cm - 0.75cm = 1.25cm
 \geometry{
   paper=a4paper,
   top=2cm,
   bottom=2cm,
   left=2cm,
   right=2cm,
-  includeheadfoot=true,
-  headheight=28pt
+  headheight=0.5cm,
+  headsep=0.25cm,
+  footskip=0.75cm
 }
 
-\onehalfspacing
+% Paragraph setup matching Word template:
+% - Alignment: Left (\raggedright)
+% - Indentation: Left 0cm, Right 0cm, Special: (none) (\parindent=0cm)
+% - Spacing: Before 2pt, After 5pt (\parskip = 2pt + 5pt = 7pt)
+% - Line spacing: Multiple at 1.17 (\setstretch{1.17})
+\setstretch{1.17}
 \raggedbottom
-\setlength{\parindent}{0pt}
-\setlength{\parskip}{4pt}
+\AtBeginDocument{\raggedright}
+\setlength{\leftskip}{0cm}
+\setlength{\rightskip}{0cm}
+\setlength{\parindent}{0cm}
+\setlength{\parskip}{7pt}
+\setlist{leftmargin=*, topsep=2pt, itemsep=5pt, parsep=2pt, partopsep=0pt}
+\setlength{\emergencystretch}{1cm}
 \renewcommand{\arraystretch}{1.3}
 
 % Section numbering & colors (#1F3864)
@@ -50,11 +66,11 @@
 \setcounter{tocdepth}{3}
 
 \titleformat{\section}
-  {\normalfont\Large\bfseries\color{primarycolor}}{\thesection.}{0.5em}{}
+  {\normalfont\fontsize{16pt}{19.2pt}\selectfont\bfseries\color{primarycolor}}{\thesection.}{0.5em}{}
 \titleformat{\subsection}
-  {\normalfont\large\bfseries\color{primarycolor}}{\thesubsection}{0.5em}{}
+  {\normalfont\fontsize{14pt}{16.8pt}\selectfont\bfseries\color{primarycolor}}{\thesubsection}{0.5em}{}
 \titleformat{\subsubsection}
-  {\normalfont\normalsize\bfseries\color{primarycolor}}{\thesubsubsection}{0.5em}{}
+  {\normalfont\fontsize{13pt}{15.6pt}\selectfont\bfseries\color{primarycolor}}{\thesubsubsection}{0.5em}{}
 
 % Counter numbering within sections
 \AtBeginDocument{\counterwithin{equation}{section}}
@@ -90,13 +106,13 @@
 }
 
 \newcommand{\figureplaceholder}[1]{%
-  \begin{tabularx}{\textwidth}{|>{\centering\arraybackslash}X|}
+  \begin{tabular}{|>{\centering\arraybackslash}p{\dimexpr\textwidth-2\tabcolsep-2\arrayrulewidth\relax}|}
     \hline
     \vspace{1.2cm}
     #1
     \vspace{1.2cm} \\
     \hline
-  \end{tabularx}%
+  \end{tabular}%
 }
 
 % Custom metadata commands for the cover page
@@ -217,7 +233,7 @@
 
 % Custom Table of Contents matching template
 \newcommand{\maketoc}{%
-  \noindent{\Large\bfseries\color{primarycolor} TABLE OF CONTENTS \par}
+  \noindent{\fontsize{16pt}{19.2pt}\selectfont\bfseries\color{primarycolor} TABLE OF CONTENTS \par}
   \vspace{4pt}
   \guide{Right-click the table of contents $\rightarrow$ Update Field $\rightarrow$ Update entire table to refresh the page numbers once the report is finished. Delete all [Guide] paragraphs (grey text) before exporting the PDF for submission.}
   \vspace{4pt}

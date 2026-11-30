@@ -1,63 +1,128 @@
 \section{Project Design}
 
 \subsection{Overview of Operating Modes}
-\guide{Present the 3 main modes: Automatic -- Manual -- Timing adjustment. State clearly the system's startup state after power-on/reset and the function of each button in each mode.}
 
-\noindent
-\begin{tabularx}{\textwidth}{|p{3.6cm}|X|X|X|}
+The system is designed around three main operating modes:
+\begin{enumerate}[leftmargin=*]
+    \item \textbf{Automatic mode (\texttt{AUTOMATIC}):} After power-on or hardware reset, the system enters \texttt{SYS\_INIT}, turns off all traffic lights, initializes the LCD and DHT20 sensor, and transitions to \texttt{AUTO\_INIT} and then to \texttt{AUTO\_RED1\_GREEN2}. In this startup state, Road~1 is \textbf{Red} and Road~2 is \textbf{Green} with default durations of $T_{\text{Red}} = 5$\,s, $T_{\text{Green}} = 3$\,s, and $T_{\text{Amber}} = 2$\,s, which satisfy $T_{\text{Red}} = T_{\text{Green}} + T_{\text{Amber}}$. The system then cycles automatically through \texttt{AUTO\_RED1\_GREEN2}, \texttt{AUTO\_RED1\_AMBER2}, \texttt{AUTO\_GREEN1\_RED2}, and \texttt{AUTO\_AMBER1\_RED2} before returning to \texttt{AUTO\_RED1\_GREEN2} using a 1\,s countdown software timer (Timer~0), while displaying both roads' countdown timers on Row~1 and the real-time temperature and humidity on Row~2 of the 16$\times$2 I2C LCD.
+
+    \item \textbf{Manual mode (\texttt{MANUAL}):} Allows an operator to control traffic flow at the intersection directly via push buttons without automatic countdown timers. Upon entering Manual mode (\texttt{MAN\_INIT}), the system defaults to \texttt{MAN\_RED1\_GREEN2} (Road~1 is \textbf{Red} and Road~2 is \textbf{Green}). This mode includes five traffic states: \texttt{MAN\_RED1\_GREEN2}, \texttt{MAN\_RED1\_AMBER2}, \texttt{MAN\_GREEN1\_RED2}, \texttt{MAN\_AMBER1\_RED2}, and \texttt{MAN\_ALL\_RED}, while displaying the active manual state on the 16$\times$2 I2C LCD.
+
+    \item \textbf{Timing adjustment mode (\texttt{TUNING}):} Allows the user to reconfigure the durations of the Red, Amber, and Green lights while blinking the currently tuned light color at 2\,Hz and showing the candidate duration on the LCD. Starting from \texttt{TUN\_INIT}, this mode steps sequentially through the adjustment and save states (\texttt{TUN\_RED}, \texttt{RED\_SAVE}, \texttt{TUN\_AMBER}, \texttt{AMBER\_SAVE}, \texttt{TUN\_GREEN}, and \texttt{GREEN\_SAVE}), followed by \texttt{TUN\_AUTO\_BALANCE} and \texttt{TUN\_VALIDATION} to enforce $T_{\text{Red}} = T_{\text{Amber}} + T_{\text{Green}}$ before returning to Automatic mode (\texttt{AUTO\_INIT}).
+\end{enumerate}
+
+\keepXColumns
+\renewcommand{\arraystretch}{1.3}
+\begin{tabularx}{\textwidth}{|>{\raggedright\arraybackslash}p{3.2cm}|>{\raggedright\arraybackslash}X|>{\raggedright\arraybackslash}X|>{\raggedright\arraybackslash}X|}
+    \caption{Button functions in each operating mode} \label{tab:button_functions} \\
     \hline
     \rowcolor{tableheader}
-    \textbf{Button} & \textbf{Automatic mode} & \textbf{Manual mode} & \textbf{Timing adjustment mode} \\
+    \centering\textbf{Button} & \centering\textbf{Automatic mode} & \centering\textbf{Manual mode} & \centering\arraybackslash\textbf{Timing adjustment mode} \\
     \hline
-    Button 1 (D7) & {[...]} & {[...]} & {[...]} \\
+    \endfirsthead
+
     \hline
-    Button 2 (D8) & {[...]} & {[...]} & {[...]} \\
+    \rowcolor{tableheader}
+    \centering\textbf{Button} & \centering\textbf{Automatic mode} & \centering\textbf{Manual mode} & \centering\arraybackslash\textbf{Timing adjustment mode} \\
     \hline
-    Button 3 (D9) & {[...]} & {[...]} & {[...]} \\
+    \endhead
+
+    \hline \multicolumn{4}{|r|}{{Continued on next page...}} \\ \hline
+    \endfoot
+
     \hline
-    Button 4 (D10) & {[...]} & {[...]} & {[...]} \\
+    \endlastfoot
+
+    \textbf{Button 1} & Single click: Switch from Automatic mode to Manual mode. & Single click: Switch from Manual mode to Timing adjustment mode. & Single click: Skip saving the current light duration and advance to the next stage (\texttt{TUN\_RED} $\rightarrow$ \texttt{TUN\_AMBER} $\rightarrow$ \texttt{TUN\_GREEN} $\rightarrow$ \texttt{TUN\_AUTO\_BALANCE}). \\
     \hline
-    USER button (PC13) & {[...]} & {[...]} & {[...]} \\
+    \textbf{Button 2} & Unused. & Single click: Advance to the next manual phase, or resume \texttt{MAN\_RED1\_GREEN2} from \texttt{MAN\_ALL\_RED}. & Single click: Increase duration by $1$\,s.\newline Hold $\ge 0.5$\,s: Continuously increase duration (clamped at $99$\,s for Red/Green and $9$\,s for Amber). \\
     \hline
+    \textbf{Button 3} & Unused. & Single click: Immediately set both roads to Red. & Single click: Decrease duration by $1$\,s.\newline Hold $\ge 0.5$\,s: Continuously decrease duration (clamped at minimum $1$\,s). \\
+    \hline
+    \textbf{Button 4} & Unused. & Unused. & Single click: Save the current duration via \texttt{RED\_SAVE} / \texttt{AMBER\_SAVE} / \texttt{GREEN\_SAVE} and advance to the next stage. \\
+    \hline
+    \textbf{USER button} & Single click: Return the system to the initial state. & Single click: Return the system to the initial state. & Single click: Return the system to the initial state. \\
 \end{tabularx}
 
 \subsection{Mode-Switching State Machine}
-\guide{Draw the top-level state machine, where each state is a main mode. Label each transition with its event (button press, long press, timeout\ldots).}
+
+At the top level, the system operates as a hierarchical Finite State Machine (FSM) coordinated by a global state variable \texttt{status} (declared in \texttt{global.h}) and executed periodically every 10\,ms by the $O(1)$ scheduler task \texttt{fsm\_run()}. The top-level dispatcher sequentially invokes three sub-machines corresponding to the three operating modes: \texttt{fsm\_automatic\_run()}, \texttt{fsm\_manual\_run()}, and \texttt{fsm\_tuning\_run()}.
+
+Mode transitions follow a unidirectional ring (\textbf{AUTOMATIC} $\rightarrow$ \textbf{MANUAL} $\rightarrow$ \textbf{TUNING} $\rightarrow$ \textbf{AUTOMATIC}) triggered by \textbf{Button 1} and the completion of the tuning validation sequence, while pressing the on-board \textbf{USER button} (\texttt{PC13}) at any stage returns the system to \textbf{SYSTEM INITIALISATION} (\texttt{SYS\_INIT}):
+\begin{itemize}[leftmargin=*]
+    \item \textbf{System Initialization to Automatic (\texttt{SYS\_INIT} $\rightarrow$ \texttt{AUTOMATIC}):} In \texttt{SYS\_INIT} (entered at power-on or whenever the \textbf{USER button} is pressed/held), the system resets the light durations to default values ($T_{\text{Red}} = 5$\,s, $T_{\text{Amber}} = 2$\,s, $T_{\text{Green}} = 3$\,s) and holds both roads at \textbf{Red} while displaying \texttt{"SYSTEM RESET"} on the LCD. As soon as the \textbf{USER button} is released (\texttt{!isButtonHeld(BTN\_USER\_RESET)}), the system clears all button flags and transitions to \texttt{AUTO\_INIT}.
+    \item \textbf{Automatic to Manual (\texttt{AUTOMATIC} $\rightarrow$ \texttt{MANUAL}):} Pressing \textbf{Button 1} in any active automatic phase (\texttt{AUTO\_RED1\_GREEN2}, \texttt{AUTO\_RED1\_AMBER2}, \texttt{AUTO\_GREEN1\_RED2}, or \texttt{AUTO\_AMBER1\_RED2}) immediately transitions the system to \texttt{MAN\_INIT}, bypassing the automatic countdown timer.
+    \item \textbf{Manual to Timing Adjustment (\texttt{MANUAL} $\rightarrow$ \texttt{TUNING}):} Pressing \textbf{Button 1} in any manual phase (\texttt{MAN\_RED1\_GREEN2}, \texttt{MAN\_RED1\_AMBER2}, \texttt{MAN\_GREEN1\_RED2}, \texttt{MAN\_AMBER1\_RED2}, or \texttt{MAN\_ALL\_RED}) transitions the system to \texttt{TUN\_INIT} to begin sequential duration configuration (\texttt{TUN\_RED} $\rightarrow$ \texttt{TUN\_AMBER} $\rightarrow$ \texttt{TUN\_GREEN}).
+    \item \textbf{Timing Adjustment to Automatic (\texttt{TUNING} $\rightarrow$ \texttt{AUTOMATIC}):} After completing the last tuning stage (\texttt{TUN\_GREEN}) via either \textbf{Button 4} (save to \texttt{GREEN\_SAVE}) or \textbf{Button 1} (skip without saving), the FSM enters \texttt{TUN\_AUTO\_BALANCE}. If only 1 or 2 light durations were saved, \texttt{TUN\_AUTO\_BALANCE} automatically adjusts the remaining unsaved duration(s) to enforce the timing constraint $T_{\text{Red}} = T_{\text{Amber}} + T_{\text{Green}}$; if all 3 durations were saved, it keeps the selected values unchanged and passes them directly to \texttt{TUN\_VALIDATION} to verify the constraint. The validation response (\texttt{VALID} or \texttt{INVALID}) is then displayed on the LCD for 1.5\,s (Software Timer~0 = 1500\,ms), after which the system automatically returns to \texttt{AUTO\_INIT}, applying the new durations if the configuration is valid or retaining the previous durations if it is invalid.
+    \item \textbf{Any Mode to System Initialization (\texttt{AUTOMATIC} / \texttt{MANUAL} / \texttt{TUNING} $\rightarrow$ \texttt{SYS\_INIT}):} Pressing or holding the on-board \textbf{USER button} (\texttt{PC13}) at any stage immediately forces the system into \texttt{SYS\_INIT}.
+\end{itemize}
 
 \begin{figure}[H]
     \centering
     \figureplaceholder{[Insert mode-switching state machine diagram]}
-    % \includegraphics[width=0.85\textwidth]{graphic/mode_switching_fsm.png}
+    % \includegraphics[width=0.95\textwidth]{graphic/mode_switching_fsm.png}
     \caption{State machine for switching between modes}
     \label{fig:mode_switching_fsm}
 \end{figure}
 
-\noindent
-\begin{tabularx}{\textwidth}{|p{3.2cm}|p{3.2cm}|p{3.2cm}|X|}
+\keepXColumns
+\renewcommand{\arraystretch}{1.3}
+\begin{tabularx}{\textwidth}{|>{\raggedright\arraybackslash}p{2.9cm}|>{\raggedright\arraybackslash}p{3.1cm}|>{\raggedright\arraybackslash}p{2.9cm}|>{\raggedright\arraybackslash}X|}
+    \caption{State transitions between the main operating modes} \label{tab:mode_switching_transitions} \\
     \hline
     \rowcolor{tableheader}
-    \textbf{Current mode} & \textbf{Event} & \textbf{Next mode} & \textbf{Action on transition} \\
+    \centering\textbf{Current mode} & \centering\textbf{Event} & \centering\textbf{Next mode} & \centering\arraybackslash\textbf{Action on transition} \\
     \hline
-    AUTOMATIC & {[...]} & MANUAL & {[...]} \\
+    \endfirsthead
+
     \hline
-    MANUAL & {[...]} & TUNING & {[...]} \\
+    \rowcolor{tableheader}
+    \centering\textbf{Current mode} & \centering\textbf{Event} & \centering\textbf{Next mode} & \centering\arraybackslash\textbf{Action on transition} \\
     \hline
-    TUNING & {[...]} & AUTOMATIC & {[...]} \\
+    \endhead
+
+    \hline \multicolumn{4}{|r|}{{Continued on next page...}} \\ \hline
+    \endfoot
+
     \hline
-    {[...]} & {[...]} & {[...]} & {[...]} \\
+    \endlastfoot
+
+    \textbf{SYSTEM INITIALISATION} & USER button is not held (released) & \textbf{AUTOMATIC} & Reset durations to defaults ($T_{\text{Red}}=5$\,s, $T_{\text{Amber}}=2$\,s, $T_{\text{Green}}=3$\,s); clear all button flags and start the automatic cycle (\texttt{AUTO\_INIT}). \\
     \hline
+    \textbf{AUTOMATIC} & Button 1 single press & \textbf{MANUAL} & Clear all button flags; set Road~1 to \texttt{RED} and Road~2 to \texttt{GREEN}; clear LCD and display \texttt{"MODE: MANUAL"} on Row~1 and \texttt{"R1:RED | R2:GRN"} on Row~2. \\
+    \hline
+    \textbf{MANUAL} & Button 1 single press & \textbf{TUNING} & Copy active durations to draft variables; reset save flags; start Software Timer~2 (250\,ms) for 2\,Hz LED blinking; clear button flags and LCD. \\
+    \hline
+    \textbf{TUNING} & Complete tuning sequence and 1.5\,s validation timeout & \textbf{AUTOMATIC} & Auto-balance (if 1--2 durations were saved) and validate $T_{\text{Red}} = T_{\text{Amber}} + T_{\text{Green}}$; display \texttt{"VALID"} (applying new durations) or \texttt{"INVALID"} (retaining previous durations) on the LCD for 1.5\,s, then restart the automatic cycle. \\
+    \hline
+    \textbf{ANY MODE} & USER button pressed or held & \textbf{SYSTEM INITIALISATION} & Reset durations to default values ($5$\,s / $2$\,s / $3$\,s); set both roads to \texttt{RED}; clear LCD and display \texttt{"SYSTEM RESET"} on Row~1 and \texttt{"R1:RED | R2:RED"} on Row~2 while held. \\
 \end{tabularx}
 
 \subsection{Analysis of Transitions Between Main Modes}
-\guide{This is the key part of the report. For each transition between the main modes (e.g. from automatic to manual), explain in detail: (1) the light state of both roads right after the transition; (2) how software timers and scheduler tasks are added/deleted/re-initialized; (3) how the timing counter variables are handled; (4) how the LCD content changes; (5) how the system guarantees safety (never letting both roads be Green at the same time).}
+
+This section analyzes in detail how the system manages traffic light outputs, software timers, scheduler tasks, timing variables, LCD updates, and intersection safety across every transition between the main operating modes.
+
+\subsubsection{From System Initialization to Automatic Mode}
+While in \texttt{SYS\_INIT}, both Road~1 and Road~2 are held at \textbf{Red}. Once the \textbf{USER button} is released, the FSM transitions to \texttt{AUTO\_INIT} and immediately sets Road~1 to \textbf{Red} and Road~2 to \textbf{Green}. Across this transition, all periodic scheduler tasks (\texttt{timer\_run}, \texttt{button\_read}, \texttt{fsm\_run}, and \texttt{heartbeat\_led\_task}) remain permanently registered in the $O(1)$ scheduler without being deleted or re-added. In \texttt{AUTO\_INIT}, Software Timer~0 is initialized to 1000\,ms to drive the 1\,s traffic countdown, while Software Timer~1 runs continuously for periodic DHT20 readings.
+
+In terms of timing variables, \texttt{SYS\_INIT} resets the global durations to their default values (\texttt{time\_red = 5}, \texttt{time\_amber = 2}, \texttt{time\_green = 3}). Upon entering \texttt{AUTO\_INIT}, the countdown counters are loaded with \texttt{count\_road1 = time\_red} ($5$\,s) and \texttt{count\_road2 = time\_green} ($3$\,s), and all pending button flags are cleared via \texttt{clear\_all\_button\_flags()}. \texttt{AUTO\_INIT} then calls \texttt{lcd\_clear()} and sets \texttt{lcd\_need\_update = 1} so that in \texttt{AUTO\_RED1\_GREEN2}, Row~1 of the LCD displays both roads' countdown timers (\texttt{"R1:05s | R2:03s "}) and Row~2 displays the DHT20 temperature and humidity (\texttt{"T:xxC  | H:xx\%  "}). Transitioning from an all-red state (\texttt{SYS\_INIT}) into \texttt{AUTO\_RED1\_GREEN2} with default durations satisfying $T_{\text{Red}} = T_{\text{Green}} + T_{\text{Amber}}$ guarantees that Road~1 remains Red throughout Road~2's Green and Amber phases, preventing both roads from ever being Green simultaneously.
 
 \subsubsection{From Automatic Mode to Manual Mode}
-[Content]
+Pressing \textbf{Button 1} (\texttt{isButtonPressed(0)}) during any automatic phase (\texttt{AUTO\_RED1\_GREEN2}, \texttt{AUTO\_RED1\_AMBER2}, \texttt{AUTO\_GREEN1\_RED2}, or \texttt{AUTO\_AMBER1\_RED2}) transitions the FSM to \texttt{MAN\_INIT}, which immediately sets Road~1 to \textbf{Red} and Road~2 to \textbf{Green} and enters \texttt{MAN\_RED1\_GREEN2}. The $O(1)$ scheduler tasks remain unchanged, while Software Timer~0 (the 1\,s countdown timer) is no longer polled or reloaded inside \texttt{fsm\_manual\_run()}, halting automatic light switching; meanwhile, Software Timer~1 (1000\,ms) remains active in \texttt{manual\_update\_sensor\_and\_lcd()} to continue background DHT20 sampling.
 
-\subsubsection{From Manual Mode to Timing Adjustment Mode}
-[Content]
+During this transition, the countdown variables \texttt{count\_road1} and \texttt{count\_road2} are suspended and unused, whereas the configured durations (\texttt{time\_red}, \texttt{time\_amber}, \texttt{time\_green}) remain stored in memory. \texttt{MAN\_INIT} invokes \texttt{clear\_all\_button\_flags()} to discard any leftover button events, clears the LCD, and sets \texttt{lcd\_need\_update = 1} so that Row~1 displays \texttt{"MODE: MANUAL    "} and Row~2 displays the active light state of both roads (starting with \texttt{"R1:RED  | R2:GRN"}). Because entering Manual mode always places the intersection into the deterministic state \texttt{MAN\_RED1\_GREEN2}, and subsequent presses of \textbf{Button 2} only step through safe states (\texttt{MAN\_RED1\_GREEN2} $\rightarrow$ \texttt{MAN\_RED1\_AMBER2} $\rightarrow$ \texttt{MAN\_GREEN1\_RED2} $\rightarrow$ \texttt{MAN\_AMBER1\_RED2}) while \textbf{Button 3} forces \texttt{MAN\_ALL\_RED}, both roads can never turn Green at the same time.
 
-\subsubsection{From Timing Adjustment Mode Back to Automatic Mode}
-\guide{Explain how the new durations are validated (e.g. constraints between the Red, Green and Amber durations) and how the new durations are applied to the automatic cycle.}
+\subsubsection{From Manual Mode to Tuning Mode}
+Pressing \textbf{Button 1} (\texttt{isButtonPressed(0)}) in any manual state transitions the FSM to \texttt{TUN\_INIT}, which sets both Road~1 and Road~2 to \textbf{Red} (\texttt{traffic\_set(1, RED)}, \texttt{traffic\_set(2, RED)}), initializes \texttt{tuning\_blink = 1}, and moves to \texttt{TUN\_RED} where both roads blink the currently tuned light color (\texttt{RED}, \texttt{AMBER}, or \texttt{GREEN}) at 2\,Hz. All scheduler tasks continue running at their fixed periods. \texttt{TUN\_INIT} starts Software Timer~2 with a 250\,ms period (\texttt{setTimer(2, 250)}) to toggle the 2\,Hz blinking lights in \texttt{tuning\_blink\_and\_update\_lcd()}, while Software Timer~1 (1000\,ms) continues reading the DHT20 sensor in the background.
 
-[Content]
+For timing management, \texttt{TUN\_INIT} copies the active durations (\texttt{time\_red}, \texttt{time\_amber}, \texttt{time\_green}) into draft variables (\texttt{draft\_red}, \texttt{draft\_amber}, \texttt{draft\_green}), initializes the editing buffer \texttt{temp\_val = draft\_red} (clamped to $[1..99]$\,s), resets the save flags (\texttt{red\_saved = 0}, \texttt{amber\_saved = 0}, \texttt{green\_saved = 0}, \texttt{tuning\_is\_valid = 1}), and clears all button flags via \texttt{clear\_all\_button\_flags()}. \texttt{TUN\_INIT} also clears the LCD and sets \texttt{lcd\_need\_update = 1} so that during each tuning stage, Row~1 displays the stage header (\texttt{"TUNING: RED     "}, \texttt{"TUNING: AMBER   "}, or \texttt{"TUNING: GREEN   "}) and Row~2 displays the candidate duration and save prompt (\texttt{"VAL:xxs (B4:SET)"}). Modifying \texttt{temp\_val} and \texttt{draft\_*} only affects temporary variables rather than live timing parameters, and as soon as the final stage (\texttt{TUN\_GREEN}) finishes, \texttt{TUN\_AUTO\_BALANCE} immediately turns off both roads' lights (\texttt{traffic\_clear(1)}, \texttt{traffic\_clear(2)}) before validating and returning to Automatic mode.
+
+\subsubsection{From Tuning Mode to Automatic Mode}
+When leaving \texttt{TUN\_GREEN} (via \textbf{Button 4} to save in \texttt{GREEN\_SAVE} or \textbf{Button 1} to skip), \texttt{TUN\_AUTO\_BALANCE} immediately turns off all lights on both roads (\texttt{traffic\_clear(1)}, \texttt{traffic\_clear(2)}) throughout the 1.5\,s \texttt{TUN\_VALIDATION} state, after which \texttt{AUTO\_INIT} sets Road~1 to \textbf{Red} and Road~2 to \textbf{Green} (\texttt{AUTO\_RED1\_GREEN2}). In \texttt{TUN\_AUTO\_BALANCE}, Software Timer~2 (the 250\,ms blink timer) stops reloading, and Software Timer~0 is set to 1500\,ms (\texttt{setTimer(0, 1500)}) to hold the validation message on the LCD for 1.5\,s. Once \texttt{timer\_flag[0] == 1} expires in \texttt{TUN\_VALIDATION}, the system transitions to \texttt{AUTO\_INIT}, which re-initializes Software Timer~0 to 1000\,ms (\texttt{setTimer(0, 1000)}) for the 1\,s automatic countdown.
+
+Before transitioning to \texttt{TUN\_VALIDATION}, \texttt{TUN\_AUTO\_BALANCE} inspects the save flags (\texttt{red\_saved}, \texttt{amber\_saved}, \texttt{green\_saved}) to enforce the timing constraint $T_{\text{Red}} = T_{\text{Amber}} + T_{\text{Green}}$. If only 1 or 2 durations were saved, the unsaved duration(s) are automatically calculated to satisfy $T_{\text{Red}} = T_{\text{Amber}} + T_{\text{Green}}$ (for example, if Red and Amber were saved, $T_{\text{Green}} = T_{\text{Red}} - T_{\text{Amber}}$; if Amber and Green were saved, $T_{\text{Red}} = T_{\text{Amber}} + T_{\text{Green}}$; if only Red was saved, $T_{\text{Green}} = T_{\text{Red}} - T_{\text{Amber}}$, or $T_{\text{Amber}} = 1$ and $T_{\text{Green}} = T_{\text{Red}} - 1$ when $T_{\text{Red}} \le T_{\text{Amber,old}}$). Conversely, if all 3 durations (or 0 durations) were saved, the selected draft values are kept unchanged and checked directly against $T_{\text{Red}} = T_{\text{Amber}} + T_{\text{Green}}$. The resulting triplet is then verified against the valid range limits ($T_{\text{Red}}, T_{\text{Green}} \in [1..99]$\,s, $T_{\text{Amber}} \in [1..9]$\,s) and the equality $T_{\text{Red}} = T_{\text{Amber}} + T_{\text{Green}}$. If valid (\texttt{tuning\_is\_valid == 1}), \texttt{TUN\_VALIDATION} commits \texttt{draft\_red}, \texttt{draft\_amber}, and \texttt{draft\_green} to \texttt{time\_red}, \texttt{time\_amber}, and \texttt{time\_green}; if invalid (\texttt{tuning\_is\_valid == 0}), the draft values are discarded and the previous valid durations are preserved. \texttt{TUN\_VALIDATION} clears the LCD and displays \texttt{"VALID           "} (or \texttt{"INVALID         "}) on Row~1 and the active durations \texttt{"R:xx A:xx G:xx  "} on Row~2 for 1.5\,s, before \texttt{AUTO\_INIT} reloads \texttt{count\_road1} and \texttt{count\_road2} and restores the countdown and DHT20 display. Strictly validating $T_{\text{Red}} = T_{\text{Amber}} + T_{\text{Green}}$ before committing any changes ensures that the Red duration on one road always matches the exact sum of the Green and Amber durations on the intersecting road, preventing timing desynchronization or simultaneous Green lights.
+
+\subsubsection{From All Modes to System Initialization}
+Pressing or holding the on-board \textbf{USER button} (\texttt{PC13}, checked at the top of \texttt{fsm\_run()} via \texttt{isButtonPressed(BTN\_USER\_RESET) || isButtonHeld(BTN\_USER\_RESET)}) from any stage in Automatic, Manual, or Tuning mode immediately transitions the FSM to \texttt{SYS\_INIT} and sets both Road~1 and Road~2 to \textbf{Red} (\texttt{traffic\_set(1, RED)}, \texttt{traffic\_set(2, RED)}). All scheduler tasks continue running normally, while any active mode timers (Software Timer~0 for countdown/validation or Software Timer~2 for 2\,Hz tuning blinking) are suspended while \texttt{status == SYS\_INIT} and are cleanly re-initialized (\texttt{setTimer(0, 1000)}) once the button is released and the system enters \texttt{AUTO\_INIT}.
+
+Upon entering \texttt{SYS\_INIT}, the system immediately restores \texttt{time\_red = 5}, \texttt{time\_amber = 2}, and \texttt{time\_green = 3}, discarding any in-progress countdowns or unvalidated tuning edits, and clears all button flags upon button release. At the same time, \texttt{fsm\_run()} clears the LCD (\texttt{lcd\_clear()}) and sets \texttt{lcd\_need\_update = 1} so that while the \textbf{USER button} is held down, Row~1 displays \texttt{"SYSTEM RESET    "} and Row~2 displays \texttt{"R1:RED  | R2:RED"}. Forcing both roads to \textbf{Red} immediately upon pressing \texttt{PC13} acts as a global fail-safe reset from any operating state, halting traffic on both roads before restarting the default automatic cycle.

@@ -5,9 +5,13 @@
 #define BUTTON_IS_PRESSED  GPIO_PIN_RESET
 #define BUTTON_IS_RELEASED GPIO_PIN_SET
 
-// GPIO ports and pins for the 4 external buttons (D7, D8, D9, D10)
-static GPIO_TypeDef* BUTTON_PORT[NUM_BUTTONS] = {D7_GPIO_Port, D8_GPIO_Port, D9_GPIO_Port, D10_GPIO_Port};
-static uint16_t BUTTON_PIN[NUM_BUTTONS]       = {D7_Pin, D8_Pin, D9_Pin, D10_Pin};
+// GPIO ports and pins for the 4 external buttons (D7, D8, D9, D10) and on-board USER button (PC13)
+static GPIO_TypeDef* BUTTON_PORT[NUM_BUTTONS] = {
+    D7_GPIO_Port, D8_GPIO_Port, D9_GPIO_Port, D10_GPIO_Port, USER_BUTTON_GPIO_Port
+};
+static uint16_t BUTTON_PIN[NUM_BUTTONS] = {
+    D7_Pin, D8_Pin, D9_Pin, D10_Pin, USER_BUTTON_Pin
+};
 
 // 3-stage shift buffers for button debouncing
 static GPIO_PinState debounceBuffer1[NUM_BUTTONS];
@@ -106,4 +110,9 @@ uint8_t isButtonLongPressed(uint8_t index) {
         return 1;
     }
     return 0;
+}
+
+uint8_t isButtonHeld(uint8_t index) {
+    if (index >= NUM_BUTTONS) return 0;
+    return (buttonState[index] == BUTTON_IS_PRESSED) ? 1 : 0;
 }

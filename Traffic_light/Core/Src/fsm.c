@@ -118,10 +118,28 @@ void fsm_init(void) {
 void fsm_automatic_run(void) {
     switch (status) {
         case SYS_INIT:
-            // System initialization: clear both roads' lights and move to AUTO_INIT
-            traffic_clear(1);
-            traffic_clear(2);
-            status = AUTO_INIT;
+            // Reset light durations to default values (Red = 5s, Amber = 2s, Green = 3s)
+            time_red   = 5;
+            time_amber = 2;
+            time_green = 3;
+
+            // Keep both roads ALL RED while in SYS_INIT (including while PC13 is held down)
+            traffic_set(1, RED);
+            traffic_set(2, RED);
+
+            if (isButtonHeld(BTN_USER_RESET)) {
+                if (lcd_need_update) {
+                    lcd_need_update = 0;
+                    lcd_set_cursor(0, 0);
+                    lcd_print_string("SYSTEM RESET    ");
+                    lcd_set_cursor(1, 0);
+                    lcd_print_string("R1:RED  | R2:RED");
+                }
+            } else {
+                // Move to AUTO_INIT once PC13 is released
+                clear_all_button_flags();
+                status = AUTO_INIT;
+            }
             break;
 
         case AUTO_INIT:
@@ -725,6 +743,15 @@ void fsm_tuning_run(void) {
  * MAIN FSM DISPATCHER (Called every 10ms by the Scheduler)
  * -------------------------------------------------------------------------- */
 void fsm_run(void) {
+    // Pressing or holding USER_BUTTON (PC13) in any mode forces the system into SYS_INIT
+    if (isButtonPressed(BTN_USER_RESET) || isButtonHeld(BTN_USER_RESET)) {
+        if (status != SYS_INIT) {
+            status = SYS_INIT;
+            lcd_clear();
+            lcd_need_update = 1;
+        }
+    }
+
     fsm_automatic_run();
     fsm_manual_run();
     fsm_tuning_run();

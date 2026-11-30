@@ -3,19 +3,19 @@
 
 #include <stdint.h>
 
-// Khởi tạo màn hình LCD
+// Initialize the 16x2 I2C LCD
 void lcd_init(void);
 
-// Xóa toàn bộ nội dung trên màn hình
+// Clear the entire LCD screen
 void lcd_clear(void);
 
-// Đặt vị trí con trỏ (row: hàng, col: cột)
+// Set cursor position (row: 0..1, col: 0..15)
 void lcd_set_cursor(uint8_t row, uint8_t col);
 
-// In một chuỗi ký tự ra màn hình
+// Print a null-terminated string to the LCD
 void lcd_print_string(char *str);
 
-// In một số nguyên ra màn hình (rất hữu ích khi hiển thị thời gian đếm ngược)
+// Print an integer number to the LCD
 void lcd_print_number(int num);
 
 #endif

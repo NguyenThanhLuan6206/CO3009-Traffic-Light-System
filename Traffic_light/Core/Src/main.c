@@ -66,9 +66,14 @@ static void MX_TIM2_Init(void);
 
 /* Private user code ---------------------------------------------------------*/
 /* USER CODE BEGIN 0 */
-// Task chop LED tich hop tren mach (PA5 - USER_LED1) moi 0.5s de bao hieu Scheduler hoat dong
+// Periodic task: Toggle on-board LED (PA5 - USER_LED1) every 0.5s as a Scheduler heartbeat indicator
 void heartbeat_led_task(void) {
     HAL_GPIO_TogglePin(USER_LED1_GPIO_Port, USER_LED1_Pin);
+}
+
+// One-shot task (Period = 0): Turn off USER_LED2 (PC9) 2 seconds after system startup
+void startup_led2_oneshot_task(void) {
+    HAL_GPIO_WritePin(USER_LED2_GPIO_Port, USER_LED2_Pin, GPIO_PIN_RESET);
 }
 /* USER CODE END 0 */
 
@@ -103,20 +108,22 @@ int main(void)
   MX_I2C1_Init();
   MX_TIM2_Init();
   /* USER CODE BEGIN 2 */
-  // Khoi tao cac module ho tro va FSM
+  // Initialize supporting modules and the FSM
   SCH_Init();
   button_init();
   traffic_light_init();
   fsm_init();
 
-  // Bat dau ngat Timer 2 (chu ky 10ms) cho Scheduler
+  // Start TIM2 base interrupt (10ms tick period) for the Scheduler
   HAL_TIM_Base_Start_IT(&htim2);
 
-  // Dang ky cac tac vu dinh ky vao O(1) Scheduler (1 tick = 10ms)
-  SCH_Add_Task(timer_run, 0, 1);           // Cap nhat software timer moi 10ms (1 tick)
-  SCH_Add_Task(button_read, 0, 1);         // Doc va chong doi 4 nut nhan moi 10ms (1 tick)
-  SCH_Add_Task(fsm_run, 1, 1);             // Thuc thi may trang thai FSM moi 10ms (1 tick)
-  SCH_Add_Task(heartbeat_led_task, 0, 50); // Chop LED PA5 chu ky 500ms (50 ticks)
+  // Register periodic and one-shot tasks with the O(1) Scheduler (1 tick = 10ms)
+  HAL_GPIO_WritePin(USER_LED2_GPIO_Port, USER_LED2_Pin, GPIO_PIN_SET);
+  SCH_Add_Task(timer_run, 0, 1);                      // Update software timers every 10ms (1 tick)
+  SCH_Add_Task(button_read, 0, 1);                    // Read and debounce 4 buttons every 10ms (1 tick)
+  SCH_Add_Task(fsm_run, 1, 1);                        // Execute main FSM every 10ms (1 tick)
+  SCH_Add_Task(heartbeat_led_task, 0, 50);            // Blink PA5 LED with a 500ms period (50 ticks)
+  SCH_Add_Task(startup_led2_oneshot_task, 200, 0);    // One-shot task (Period = 0): turn off LED2 after 2s (200 ticks)
   /* USER CODE END 2 */
 
   /* Infinite loop */

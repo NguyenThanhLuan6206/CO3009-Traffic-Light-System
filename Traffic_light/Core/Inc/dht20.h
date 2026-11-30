@@ -3,13 +3,13 @@
 
 #include <stdint.h>
 
-// Hàm khởi tạo cảm biến DHT20
+// Initialize the DHT20 sensor
 void dht20_init(void);
 
-// Hàm giao tiếp I2C để đọc dữ liệu (Sẽ được gọi định kỳ bởi Scheduler hoặc Timer)
+// Communicate via I2C to trigger/read sensor data (called periodically by Timer/Scheduler)
 void dht20_read(void);
 
-// Các hàm lấy giá trị nhiệt độ và độ ẩm đã được chuyển đổi để hiển thị
+// Get the latest converted temperature (Celsius) and relative humidity (%)
 float dht20_get_temperature(void);
 float dht20_get_humidity(void);
 

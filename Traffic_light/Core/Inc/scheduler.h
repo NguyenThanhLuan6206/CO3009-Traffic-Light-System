@@ -3,16 +3,16 @@
 
 #include <stdint.h>
 
-// Cấu trúc dữ liệu của một tác vụ (Task)
+// Task data structure for the O(1) cooperative scheduler
 typedef struct {
-    void (*pTask) (void); // pointer to the task function
-    uint32_t Delay;       // remaining ticks (relative)
-    uint32_t Period;      // period, 0 = one-shot task
-    uint8_t RunMe;        // flag: task ready to run
-    uint32_t TaskID;      // mã định danh của task
+    void (*pTask) (void); // Pointer to the task function
+    uint32_t Delay;       // Remaining ticks (relative to the previous task)
+    uint32_t Period;      // Execution period in ticks (0 = one-shot task)
+    uint8_t RunMe;        // Flag indicating the task is ready to run
+    uint32_t TaskID;      // Unique identifier of the task
 } sTask;
 
-// Các hàm giao tiếp của bộ lập lịch
+// Scheduler public API
 void SCH_Init(void);
 uint32_t SCH_Add_Task(void (*pFunc) (void), uint32_t DELAY, uint32_t PERIOD);
 uint8_t SCH_Delete_Task(uint32_t taskID);

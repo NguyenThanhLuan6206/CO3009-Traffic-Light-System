@@ -5,16 +5,16 @@
 
 #define NUM_BUTTONS 4
 
-// Hàm khởi tạo trạng thái ban đầu của nút nhấn
+// Initialize button debounce buffers and states
 void button_init(void);
 
-// Hàm đọc và xử lý chống dội (Sẽ được gọi như một Task trong Scheduler mỗi 10ms)
+// Read and debounce buttons (called periodically every 10ms by the Scheduler)
 void button_read(void);
 
-// Hàm kiểm tra xem nút có được nhấn hay không (trả về 1 nếu có)
+// Check if a button was pressed (returns 1 if pressed, clears flag on read)
 uint8_t isButtonPressed(uint8_t index);
 
-// Hàm kiểm tra xem nút có đang bị nhấn đè hay không
+// Check if a button is being held down (long press >= 0.5s)
 uint8_t isButtonLongPressed(uint8_t index);
 
 #endif

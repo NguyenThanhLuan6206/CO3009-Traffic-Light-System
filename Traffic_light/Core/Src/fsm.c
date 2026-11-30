@@ -1,4 +1,5 @@
 #include "fsm.h"
+#include "global.h"
 #include "software_timer.h"
 #include "button.h"
 #include "traffic_light.h"
@@ -6,159 +7,64 @@
 #include "dht20.h"
 #include <stdio.h>
 
-// Biến quản lý Chế độ (Mode) hiện tại
-static uint8_t system_mode = MODE_AUTOMATIC;
+// Global light durations declared in global.h (Unit: Seconds)
+// Safety constraint: time_red = time_green + time_amber
+uint32_t time_red   = 5;
+uint32_t time_green = 3;
+uint32_t time_amber = 2;
 
-// Thời gian mặc định cho các đèn (Đơn vị: Giây)
-// Ràng buộc an toàn: red_duration = green_duration + yellow_duration
-static uint8_t red_duration = 5;
-static uint8_t yellow_duration = 2;
-static uint8_t green_duration = 3;
+// Global variable storing the current state of the system FSM
+uint8_t status = SYS_INIT;
 
-// Giá trị tạm dùng khi Tinh chỉnh (Tuning)
-static uint8_t temp_duration = 0;
+// Internal variables for Tuning Mode
+static uint32_t temp_val        = 0;
+static uint32_t draft_red       = 5;
+static uint32_t draft_amber     = 2;
+static uint32_t draft_green     = 3;
+static uint8_t  red_saved       = 0;
+static uint8_t  amber_saved     = 0;
+static uint8_t  green_saved     = 0;
+static uint8_t  tuning_is_valid = 1;
+static uint8_t  tuning_blink    = 0;
 
-// 4 trạng thái kết hợp của 2 tuyến đường (Đảm bảo KHÔNG BAO GIỜ 2 đường cùng Xanh)
-typedef enum {
-    PHASE_RED1_GREEN2 = 0,
-    PHASE_RED1_YELLOW2,
-    PHASE_GREEN1_RED2,
-    PHASE_YELLOW1_RED2
-} IntersectionPhase;
+// Countdown timers displayed on the LCD for Road 1 and Road 2 (Unit: Seconds)
+static int count_road1 = 0;
+static int count_road2 = 0;
 
-static IntersectionPhase current_phase = PHASE_RED1_GREEN2;
-
-// Biến đếm ngược hiển thị ra LCD (Đơn vị: Giây)
-static int count_ns = 0;
-static int count_we = 0;
-
-// Cờ yêu cầu cập nhật LCD (Tránh ghi I2C liên tục mỗi 10ms làm nghẽn bus)
+// Flag requesting an LCD refresh (prevents continuous I2C writes every 10ms)
 static uint8_t lcd_need_update = 1;
 
 /* --------------------------------------------------------------------------
- * Hàm nội bộ: Áp dụng màu đèn cho 2 tuyến đường dựa trên pha hiện tại
+ * Internal helper: Clear single-press and long-press flags for all 4 buttons
  * -------------------------------------------------------------------------- */
-static void apply_phase_lights(IntersectionPhase phase) {
-    switch (phase) {
-        case PHASE_RED1_GREEN2:
-            set_traffic_light_NS(RED_LIGHT);
-            set_traffic_light_WE(GREEN_LIGHT);
-            break;
-        case PHASE_RED1_YELLOW2:
-            set_traffic_light_NS(RED_LIGHT);
-            set_traffic_light_WE(YELLOW_LIGHT);
-            break;
-        case PHASE_GREEN1_RED2:
-            set_traffic_light_NS(GREEN_LIGHT);
-            set_traffic_light_WE(RED_LIGHT);
-            break;
-        case PHASE_YELLOW1_RED2:
-            set_traffic_light_NS(YELLOW_LIGHT);
-            set_traffic_light_WE(RED_LIGHT);
-            break;
+static void clear_all_button_flags(void) {
+    for (uint8_t i = 0; i < NUM_BUTTONS; i++) {
+        (void)isButtonPressed(i);
+        (void)isButtonLongPressed(i);
     }
 }
 
 /* --------------------------------------------------------------------------
- * Hàm nội bộ: Khởi tạo lại chu kỳ đèn Tự động từ đầu
+ * Internal helper: Read DHT20 sensor and update LCD in Automatic Mode (AUTO)
  * -------------------------------------------------------------------------- */
-static void start_automatic_mode(void) {
-    system_mode = MODE_AUTOMATIC;
-    current_phase = PHASE_RED1_GREEN2;
-
-    count_ns = red_duration;
-    count_we = green_duration;
-
-    apply_phase_lights(current_phase);
-
-    // Timer 0: Chu kỳ 1s đếm ngược thời gian đèn
-    setTimer(0, 1000);
-
-    // Timer 1: Chu kỳ 1s cho DHT20 (1s trigger, 1s read -> cập nhật mỗi 2s không dùng HAL_Delay)
-    setTimer(1, 1000);
-
-    lcd_clear();
-    lcd_need_update = 1;
-}
-
-/* --------------------------------------------------------------------------
- * HÀM KHỞI TẠO (fsm_init)
- * -------------------------------------------------------------------------- */
-void fsm_init(void) {
-    lcd_init();
-    dht20_init();
-    start_automatic_mode();
-}
-
-/* --------------------------------------------------------------------------
- * XỬ LÝ MODE 1: TỰ ĐỘNG (MODE_AUTOMATIC)
- * -------------------------------------------------------------------------- */
-static void fsm_automatic_run(void) {
-    // 1. Cập nhật đếm ngược mỗi 1 Giây (dựa vào Timer 0)
-    if (timer_flag[0] == 1) {
-        setTimer(0, 1000);
-
-        count_ns--;
-        count_we--;
-
-        // Chuyển pha dựa trên trạng thái kết hợp của 2 đường
-        switch (current_phase) {
-            case PHASE_RED1_GREEN2:
-                if (count_we <= 0) {
-                    current_phase = PHASE_RED1_YELLOW2;
-                    count_we = yellow_duration;
-                    if (count_ns <= 0) count_ns = yellow_duration;
-                    apply_phase_lights(current_phase);
-                }
-                break;
-
-            case PHASE_RED1_YELLOW2:
-                if (count_we <= 0 || count_ns <= 0) {
-                    current_phase = PHASE_GREEN1_RED2;
-                    count_ns = green_duration;
-                    count_we = red_duration;
-                    apply_phase_lights(current_phase);
-                }
-                break;
-
-            case PHASE_GREEN1_RED2:
-                if (count_ns <= 0) {
-                    current_phase = PHASE_YELLOW1_RED2;
-                    count_ns = yellow_duration;
-                    if (count_we <= 0) count_we = yellow_duration;
-                    apply_phase_lights(current_phase);
-                }
-                break;
-
-            case PHASE_YELLOW1_RED2:
-                if (count_ns <= 0 || count_we <= 0) {
-                    current_phase = PHASE_RED1_GREEN2;
-                    count_ns = red_duration;
-                    count_we = green_duration;
-                    apply_phase_lights(current_phase);
-                }
-                break;
-        }
-
-        lcd_need_update = 1;
-    }
-
-    // 2. Đọc cảm biến DHT20 định kỳ (dựa vào Timer 1)
+static void auto_update_sensor_and_lcd(void) {
+    // Periodically trigger/read DHT20 sensor (via Timer 1 - 1s interval per step)
     if (timer_flag[1] == 1) {
         setTimer(1, 1000);
         dht20_read();
         lcd_need_update = 1;
     }
 
-    // 3. Hiển thị lên màn hình LCD (chỉ ghi I2C khi có thay đổi dữ liệu)
+    // Refresh LCD only when displayed data changes
     if (lcd_need_update) {
         lcd_need_update = 0;
         char str_line1[17];
         char str_line2[17];
 
-        // Dòng 1: Đếm ngược tín hiệu đèn 2 hướng
-        snprintf(str_line1, sizeof(str_line1), "NS:%02ds | WE:%02ds ", count_ns, count_we);
-        // Dòng 2: Nhiệt độ và Độ ẩm từ DHT20
+        // Row 0: Countdown timers for Road 1 and Road 2
+        snprintf(str_line1, sizeof(str_line1), "R1:%02ds | R2:%02ds ", count_road1, count_road2);
+
+        // Row 1: Temperature and Humidity from DHT20
         int temp_int = (int)dht20_get_temperature();
         int hum_int  = (int)dht20_get_humidity();
         snprintf(str_line2, sizeof(str_line2), "T:%02dC  | H:%02d%%  ", temp_int, hum_int);
@@ -168,30 +74,13 @@ static void fsm_automatic_run(void) {
         lcd_set_cursor(1, 0);
         lcd_print_string(str_line2);
     }
-
-    // 4. Nhấn Button 1 (D7 - index 0): Chuyển sang Mode Thủ công (MODE_MANUAL)
-    if (isButtonPressed(0)) {
-        system_mode = MODE_MANUAL;
-        apply_phase_lights(current_phase);
-        lcd_clear();
-        lcd_need_update = 1;
-    }
 }
 
 /* --------------------------------------------------------------------------
- * XỬ LÝ MODE 2: THỦ CÔNG (MODE_MANUAL)
- * - Button 1 (index 0): Chuyển sang Mode Tuning Red
- * - Button 2 (index 1): Chuyển pha đèn giao thông tiếp theo bằng tay
+ * Internal helper: Read DHT20 sensor and update LCD in Manual Mode (MANUAL)
  * -------------------------------------------------------------------------- */
-static void fsm_manual_run(void) {
-    // Nhấn Button 2 (D8 - index 1) để đổi trạng thái đèn giữa các pha an toàn
-    if (isButtonPressed(1)) {
-        current_phase = (IntersectionPhase)((current_phase + 1) % 4);
-        apply_phase_lights(current_phase);
-        lcd_need_update = 1;
-    }
-
-    // Vẫn cập nhật DHT20 định kỳ
+static void manual_update_sensor_and_lcd(const char *state_str) {
+    // Keep periodic DHT20 readings active
     if (timer_flag[1] == 1) {
         setTimer(1, 1000);
         dht20_read();
@@ -199,173 +88,644 @@ static void fsm_manual_run(void) {
 
     if (lcd_need_update) {
         lcd_need_update = 0;
-        char str_line2[17];
-
         lcd_set_cursor(0, 0);
         lcd_print_string("MODE: MANUAL    ");
-
-        switch (current_phase) {
-            case PHASE_RED1_GREEN2:
-                snprintf(str_line2, sizeof(str_line2), "NS:RED  | WE:GRN");
-                break;
-            case PHASE_RED1_YELLOW2:
-                snprintf(str_line2, sizeof(str_line2), "NS:RED  | WE:YEL");
-                break;
-            case PHASE_GREEN1_RED2:
-                snprintf(str_line2, sizeof(str_line2), "NS:GRN  | WE:RED");
-                break;
-            case PHASE_YELLOW1_RED2:
-                snprintf(str_line2, sizeof(str_line2), "NS:YEL  | WE:RED");
-                break;
-        }
         lcd_set_cursor(1, 0);
-        lcd_print_string(str_line2);
-    }
-
-    // Nhấn Button 1 (D7 - index 0): Chuyển sang Mode Tinh chỉnh Đèn Đỏ
-    if (isButtonPressed(0)) {
-        system_mode = MODE_TUNING_RED;
-        temp_duration = red_duration;
-        setTimer(2, 250); // Timer 2 dùng để nhấp nháy LED 2Hz trong Tuning mode
-        lcd_clear();
-        lcd_need_update = 1;
+        lcd_print_string((char *)state_str);
     }
 }
 
 /* --------------------------------------------------------------------------
- * XỬ LÝ MODE 3, 4, 5: TINH CHỈNH THỜI GIAN (MODE_TUNING)
- * - Button 1 (index 0): Chuyển qua lại TUNING_RED -> TUNING_YELLOW -> TUNING_GREEN -> AUTOMATIC
- * - Button 2 (index 1): Tăng giá trị (1..99s, hỗ trợ nhấn giữ)
- * - Button 3 (index 2): Giảm giá trị (1..99s, hỗ trợ nhấn giữ)
- * - Button 4 (index 3): Lưu giá trị (SET / CONFIRM) và tự động cân bằng Red = Green + Yellow
+ * FSM INITIALIZATION (fsm_init)
  * -------------------------------------------------------------------------- */
-static void fsm_tuning_run(void) {
-    // 1. Timer nhấp nháy LED hiển thị trạng thái đang tinh chỉnh (250ms)
-    if (timer_flag[2] == 1) {
-        setTimer(2, 250);
+void fsm_init(void) {
+    lcd_init();
+    dht20_init();
 
-        static uint8_t toggle = 0;
-        toggle = !toggle;
+    // Start at SYS_INIT
+    status = SYS_INIT;
 
-        if (system_mode == MODE_TUNING_RED) {
-            set_traffic_light_NS(toggle ? RED_LIGHT : OFF_LIGHT);
-            set_traffic_light_WE(toggle ? RED_LIGHT : OFF_LIGHT);
-        } else if (system_mode == MODE_TUNING_YELLOW) {
-            set_traffic_light_NS(toggle ? YELLOW_LIGHT : OFF_LIGHT);
-            set_traffic_light_WE(toggle ? YELLOW_LIGHT : OFF_LIGHT);
-        } else if (system_mode == MODE_TUNING_GREEN) {
-            set_traffic_light_NS(toggle ? GREEN_LIGHT : OFF_LIGHT);
-            set_traffic_light_WE(toggle ? GREEN_LIGHT : OFF_LIGHT);
-        }
-    }
-
-    // 2. Xử lý Nút 2 (D8 - index 1): Tăng thời gian
-    if (isButtonPressed(1) || isButtonLongPressed(1)) {
-        temp_duration++;
-        if (temp_duration > 99) temp_duration = 1;
-        lcd_need_update = 1;
-    }
-
-    // 3. Xử lý Nút 3 (D9 - index 2): Giảm thời gian (hoặc Lưu nếu chỉ dùng 3 nút)
-    if (isButtonPressed(2) || isButtonLongPressed(2)) {
-        if (temp_duration > 1) {
-            temp_duration--;
-        } else {
-            temp_duration = 99;
-        }
-        lcd_need_update = 1;
-    }
-
-    // 4. Xử lý Nút 4 (D10 - index 3): Lưu giá trị (CONFIRM) và ràng buộc Red = Green + Yellow
-    if (isButtonPressed(3)) {
-        if (system_mode == MODE_TUNING_RED) {
-            // Đảm bảo Red >= 2 để Green >= 1 và Yellow >= 1
-            if (temp_duration < 2) temp_duration = 2;
-            red_duration = temp_duration;
-            if (red_duration <= yellow_duration) {
-                yellow_duration = 1;
-            }
-            green_duration = red_duration - yellow_duration;
-        } else if (system_mode == MODE_TUNING_YELLOW) {
-            yellow_duration = temp_duration;
-            if ( (uint16_t)green_duration + yellow_duration > 99 ) {
-                green_duration = 99 - yellow_duration;
-                if (green_duration < 1) green_duration = 1;
-            }
-            red_duration = green_duration + yellow_duration;
-        } else if (system_mode == MODE_TUNING_GREEN) {
-            green_duration = temp_duration;
-            if ( (uint16_t)green_duration + yellow_duration > 99 ) {
-                yellow_duration = 99 - green_duration;
-                if (yellow_duration < 1) yellow_duration = 1;
-            }
-            red_duration = green_duration + yellow_duration;
-        }
-        lcd_need_update = 1;
-    }
-
-    // 5. Cập nhật màn hình LCD khi có thay đổi
-    if (lcd_need_update) {
-        lcd_need_update = 0;
-        char str_line1[17];
-        char str_line2[17];
-
-        if (system_mode == MODE_TUNING_RED) {
-            snprintf(str_line1, sizeof(str_line1), "MODE: TUNING RED");
-        } else if (system_mode == MODE_TUNING_YELLOW) {
-            snprintf(str_line1, sizeof(str_line1), "MODE: TUNING YEL");
-        } else {
-            snprintf(str_line1, sizeof(str_line1), "MODE: TUNING GRN");
-        }
-
-        snprintf(str_line2, sizeof(str_line2), "VAL:%02ds (B4:SET)", temp_duration);
-
-        lcd_set_cursor(0, 0);
-        lcd_print_string(str_line1);
-        lcd_set_cursor(1, 0);
-        lcd_print_string(str_line2);
-    }
-
-    // 6. Xử lý Nút 1 (D7 - index 0): Chuyển Mode tiếp theo
-    if (isButtonPressed(0)) {
-        if (system_mode == MODE_TUNING_RED) {
-            system_mode = MODE_TUNING_YELLOW;
-            temp_duration = yellow_duration;
-            lcd_clear();
-            lcd_need_update = 1;
-        } else if (system_mode == MODE_TUNING_YELLOW) {
-            system_mode = MODE_TUNING_GREEN;
-            temp_duration = green_duration;
-            lcd_clear();
-            lcd_need_update = 1;
-        } else if (system_mode == MODE_TUNING_GREEN) {
-            // Quay về Mode 1 Tự động
-            start_automatic_mode();
-        }
-    }
+    // Timer 1: 1s periodic timer for DHT20 sensor readings
+    setTimer(1, 1000);
 }
 
 /* --------------------------------------------------------------------------
- * HÀM CHẠY FSM TỔNG THỂ (Được Scheduler Dispatch mỗi 10ms)
+ * MODE 1: AUTOMATIC MODE
+ * State flow: SYS_INIT -> AUTO_INIT -> AUTO_RED1_GREEN2 -> AUTO_RED1_AMBER2
+ *             -> AUTO_GREEN1_RED2 -> AUTO_AMBER1_RED2 -> AUTO_RED1_GREEN2
+ * Event: Pressing Button 1 (index 0) transitions to MAN_INIT (Manual Mode)
  * -------------------------------------------------------------------------- */
-void fsm_run(void) {
-    switch (system_mode) {
-        case MODE_AUTOMATIC:
-            fsm_automatic_run();
+void fsm_automatic_run(void) {
+    switch (status) {
+        case SYS_INIT:
+            // System initialization: clear both roads' lights and move to AUTO_INIT
+            traffic_clear(1);
+            traffic_clear(2);
+            status = AUTO_INIT;
             break;
 
-        case MODE_MANUAL:
-            fsm_manual_run();
+        case AUTO_INIT:
+            // Initialize the first phase of Automatic Mode: AUTO_RED1_GREEN2
+            traffic_set(1, RED);
+            traffic_set(2, GREEN);
+
+            count_road1 = (int)time_red;
+            count_road2 = (int)time_green;
+
+            // Timer 0: 1-second (1000ms) countdown timer
+            setTimer(0, 1000);
+
+            // Clear any stale button flags before starting the automatic cycle
+            clear_all_button_flags();
+
+            lcd_clear();
+            lcd_need_update = 1;
+
+            status = AUTO_RED1_GREEN2;
             break;
 
-        case MODE_TUNING_RED:
-        case MODE_TUNING_YELLOW:
-        case MODE_TUNING_GREEN:
-            fsm_tuning_run();
+        case AUTO_RED1_GREEN2:
+            traffic_set(1, RED);
+            traffic_set(2, GREEN);
+
+            if (timer_flag[0] == 1) {
+                setTimer(0, 1000);
+                count_road1--;
+                count_road2--;
+
+                if (count_road2 <= 0) {
+                    status = AUTO_RED1_AMBER2;
+                    count_road2 = (int)time_amber;
+                    traffic_set(1, RED);
+                    traffic_set(2, AMBER);
+                }
+                lcd_need_update = 1;
+            }
+
+            auto_update_sensor_and_lcd();
+
+            // Button 1 pressed -> switch to Manual Mode
+            if (isButtonPressed(0)) {
+                status = MAN_INIT;
+            }
+            break;
+
+        case AUTO_RED1_AMBER2:
+            traffic_set(1, RED);
+            traffic_set(2, AMBER);
+
+            if (timer_flag[0] == 1) {
+                setTimer(0, 1000);
+                count_road1--;
+                count_road2--;
+
+                if (count_road2 <= 0) {
+                    status = AUTO_GREEN1_RED2;
+                    count_road1 = (int)time_green;
+                    count_road2 = (int)time_red;
+                    traffic_set(1, GREEN);
+                    traffic_set(2, RED);
+                }
+                lcd_need_update = 1;
+            }
+
+            auto_update_sensor_and_lcd();
+
+            // Button 1 pressed -> switch to Manual Mode
+            if (isButtonPressed(0)) {
+                status = MAN_INIT;
+            }
+            break;
+
+        case AUTO_GREEN1_RED2:
+            traffic_set(1, GREEN);
+            traffic_set(2, RED);
+
+            if (timer_flag[0] == 1) {
+                setTimer(0, 1000);
+                count_road1--;
+                count_road2--;
+
+                if (count_road1 <= 0) {
+                    status = AUTO_AMBER1_RED2;
+                    count_road1 = (int)time_amber;
+                    traffic_set(1, AMBER);
+                    traffic_set(2, RED);
+                }
+                lcd_need_update = 1;
+            }
+
+            auto_update_sensor_and_lcd();
+
+            // Button 1 pressed -> switch to Manual Mode
+            if (isButtonPressed(0)) {
+                status = MAN_INIT;
+            }
+            break;
+
+        case AUTO_AMBER1_RED2:
+            traffic_set(1, AMBER);
+            traffic_set(2, RED);
+
+            if (timer_flag[0] == 1) {
+                setTimer(0, 1000);
+                count_road1--;
+                count_road2--;
+
+                if (count_road1 <= 0) {
+                    status = AUTO_RED1_GREEN2;
+                    count_road1 = (int)time_red;
+                    count_road2 = (int)time_green;
+                    traffic_set(1, RED);
+                    traffic_set(2, GREEN);
+                }
+                lcd_need_update = 1;
+            }
+
+            auto_update_sensor_and_lcd();
+
+            // Button 1 pressed -> switch to Manual Mode
+            if (isButtonPressed(0)) {
+                status = MAN_INIT;
+            }
             break;
 
         default:
-            start_automatic_mode();
             break;
     }
+}
+
+/* --------------------------------------------------------------------------
+ * MODE 2: MANUAL MODE
+ * - MAN_INIT -> MAN_RED1_GREEN2
+ * - Button 2 (index 1):
+ *     + Cycles: MAN_RED1_GREEN2 -> MAN_RED1_AMBER2 -> MAN_GREEN1_RED2
+ *               -> MAN_AMBER1_RED2 -> MAN_RED1_GREEN2
+ *     + From MAN_ALL_RED -> returns to MAN_RED1_GREEN2
+ * - Button 3 (index 2): Switches to MAN_ALL_RED (both roads Red)
+ * - Button 1 (index 0): Switches to TUN_INIT (Tuning Mode)
+ * -------------------------------------------------------------------------- */
+void fsm_manual_run(void) {
+    switch (status) {
+        case MAN_INIT:
+            traffic_set(1, RED);
+            traffic_set(2, GREEN);
+
+            // Clear any stale button flags before entering Manual Mode
+            clear_all_button_flags();
+
+            lcd_clear();
+            lcd_need_update = 1;
+
+            status = MAN_RED1_GREEN2;
+            break;
+
+        case MAN_RED1_GREEN2:
+            traffic_set(1, RED);
+            traffic_set(2, GREEN);
+            manual_update_sensor_and_lcd("R1:RED  | R2:GRN");
+
+            if (isButtonPressed(1)) {
+                status = MAN_RED1_AMBER2;
+                traffic_set(1, RED);
+                traffic_set(2, AMBER);
+                lcd_need_update = 1;
+            } else if (isButtonPressed(2)) {
+                status = MAN_ALL_RED;
+                traffic_set(1, RED);
+                traffic_set(2, RED);
+                lcd_need_update = 1;
+            } else if (isButtonPressed(0)) {
+                status = TUN_INIT;
+            }
+            break;
+
+        case MAN_RED1_AMBER2:
+            traffic_set(1, RED);
+            traffic_set(2, AMBER);
+            manual_update_sensor_and_lcd("R1:RED  | R2:AMB");
+
+            if (isButtonPressed(1)) {
+                status = MAN_GREEN1_RED2;
+                traffic_set(1, GREEN);
+                traffic_set(2, RED);
+                lcd_need_update = 1;
+            } else if (isButtonPressed(2)) {
+                status = MAN_ALL_RED;
+                traffic_set(1, RED);
+                traffic_set(2, RED);
+                lcd_need_update = 1;
+            } else if (isButtonPressed(0)) {
+                status = TUN_INIT;
+            }
+            break;
+
+        case MAN_GREEN1_RED2:
+            traffic_set(1, GREEN);
+            traffic_set(2, RED);
+            manual_update_sensor_and_lcd("R1:GRN  | R2:RED");
+
+            if (isButtonPressed(1)) {
+                status = MAN_AMBER1_RED2;
+                traffic_set(1, AMBER);
+                traffic_set(2, RED);
+                lcd_need_update = 1;
+            } else if (isButtonPressed(2)) {
+                status = MAN_ALL_RED;
+                traffic_set(1, RED);
+                traffic_set(2, RED);
+                lcd_need_update = 1;
+            } else if (isButtonPressed(0)) {
+                status = TUN_INIT;
+            }
+            break;
+
+        case MAN_AMBER1_RED2:
+            traffic_set(1, AMBER);
+            traffic_set(2, RED);
+            manual_update_sensor_and_lcd("R1:AMB  | R2:RED");
+
+            if (isButtonPressed(1)) {
+                status = MAN_RED1_GREEN2;
+                traffic_set(1, RED);
+                traffic_set(2, GREEN);
+                lcd_need_update = 1;
+            } else if (isButtonPressed(2)) {
+                status = MAN_ALL_RED;
+                traffic_set(1, RED);
+                traffic_set(2, RED);
+                lcd_need_update = 1;
+            } else if (isButtonPressed(0)) {
+                status = TUN_INIT;
+            }
+            break;
+
+        case MAN_ALL_RED:
+            traffic_set(1, RED);
+            traffic_set(2, RED);
+            manual_update_sensor_and_lcd("R1:RED  | R2:RED");
+
+            // Pressing Button 2 in MAN_ALL_RED returns to MAN_RED1_GREEN2
+            if (isButtonPressed(1)) {
+                status = MAN_RED1_GREEN2;
+                traffic_set(1, RED);
+                traffic_set(2, GREEN);
+                lcd_need_update = 1;
+            } else if (isButtonPressed(2)) {
+                // Already in MAN_ALL_RED; consume repeated Button 3 press flag
+            } else if (isButtonPressed(0)) {
+                status = TUN_INIT;
+            }
+            break;
+
+        default:
+            break;
+    }
+}
+
+/* --------------------------------------------------------------------------
+ * Internal helper: Blink active light color and refresh LCD in Tuning Mode
+ * -------------------------------------------------------------------------- */
+static void tuning_blink_and_update_lcd(uint8_t color, const char *title) {
+    // Timer 2: Blink the light color being tuned at 2Hz (250ms half-period)
+    if (timer_flag[2] == 1) {
+        setTimer(2, 250);
+        tuning_blink = !tuning_blink;
+        if (tuning_blink) {
+            traffic_set(1, color);
+            traffic_set(2, color);
+        } else {
+            traffic_clear(1);
+            traffic_clear(2);
+        }
+    }
+
+    // Keep periodic DHT20 readings active
+    if (timer_flag[1] == 1) {
+        setTimer(1, 1000);
+        dht20_read();
+    }
+
+    // Update LCD when the tuned value changes
+    if (lcd_need_update) {
+        lcd_need_update = 0;
+        char str_line2[17];
+        snprintf(str_line2, sizeof(str_line2), "VAL:%02lus (B4:SET)", (unsigned long)temp_val);
+
+        lcd_set_cursor(0, 0);
+        lcd_print_string((char *)title);
+        lcd_set_cursor(1, 0);
+        lcd_print_string(str_line2);
+    }
+}
+
+/* --------------------------------------------------------------------------
+ * MODE 3: TIMING ADJUSTMENT MODE (TUNING MODE)
+ * - TUN_INIT -> TUN_RED
+ * - TUN_RED / TUN_AMBER / TUN_GREEN:
+ *     + Button 1 (single click): Skip saving current light, advance to next stage
+ *     + Button 2 (click or hold >= 0.5s): Increase value (Red/Green: [1..99], Amber: [1..9], clamp at max)
+ *     + Button 3 (click or hold >= 0.5s): Decrease value (clamp at min = 1)
+ *     + Button 4 (single click): Enter *_SAVE stage to save value, then advance to next stage
+ * - TUN_AUTO_BALANCE: Enforce Red = Amber + Green; mark invalid if constraint cannot be satisfied
+ * - TUN_VALIDATION:
+ *     + Valid: Display "VALID" on LCD, apply new durations, and transition to AUTO_INIT
+ *     + Invalid: Display "INVALID" on LCD, keep previous durations, and transition to AUTO_INIT
+ * -------------------------------------------------------------------------- */
+void fsm_tuning_run(void) {
+    switch (status) {
+        case TUN_INIT:
+            draft_red       = time_red;
+            draft_amber     = time_amber;
+            draft_green     = time_green;
+            red_saved       = 0;
+            amber_saved     = 0;
+            green_saved     = 0;
+            tuning_is_valid = 1;
+            tuning_blink    = 1;
+
+            temp_val = draft_red;
+            if (temp_val < 1)  temp_val = 1;
+            if (temp_val > 99) temp_val = 99;
+
+            traffic_set(1, RED);
+            traffic_set(2, RED);
+            setTimer(2, 250);
+
+            clear_all_button_flags();
+            lcd_clear();
+            lcd_need_update = 1;
+
+            status = TUN_RED;
+            break;
+
+        case TUN_RED:
+            tuning_blink_and_update_lcd(RED, "TUNING: RED     ");
+
+            // Button 2 (click or hold 0.5s): Increase within [1..99], clamp at 99
+            if (isButtonPressed(1) || isButtonLongPressed(1)) {
+                if (temp_val < 99) {
+                    temp_val++;
+                }
+                lcd_need_update = 1;
+            }
+
+            // Button 3 (click or hold 0.5s): Decrease within [1..99], clamp at 1
+            if (isButtonPressed(2) || isButtonLongPressed(2)) {
+                if (temp_val > 1) {
+                    temp_val--;
+                }
+                lcd_need_update = 1;
+            }
+
+            // Button 1 (single click only): Advance to TUN_AMBER without saving Red
+            if (isButtonPressed(0)) {
+                temp_val = draft_amber;
+                if (temp_val < 1) temp_val = 1;
+                if (temp_val > 9) temp_val = 9;
+                clear_all_button_flags();
+                lcd_clear();
+                lcd_need_update = 1;
+                status = TUN_AMBER;
+            }
+            // Button 4 (single click only): Enter RED_SAVE
+            else if (isButtonPressed(3)) {
+                status = RED_SAVE;
+            }
+            break;
+
+        case RED_SAVE:
+            draft_red = temp_val;
+            red_saved = 1;
+
+            temp_val = draft_amber;
+            if (temp_val < 1) temp_val = 1;
+            if (temp_val > 9) temp_val = 9;
+            clear_all_button_flags();
+            lcd_clear();
+            lcd_need_update = 1;
+
+            status = TUN_AMBER;
+            break;
+
+        case TUN_AMBER:
+            tuning_blink_and_update_lcd(AMBER, "TUNING: AMBER   ");
+
+            // Button 2 (click or hold 0.5s): Increase within [1..9], clamp at 9
+            if (isButtonPressed(1) || isButtonLongPressed(1)) {
+                if (temp_val < 9) {
+                    temp_val++;
+                }
+                lcd_need_update = 1;
+            }
+
+            // Button 3 (click or hold 0.5s): Decrease within [1..9], clamp at 1
+            if (isButtonPressed(2) || isButtonLongPressed(2)) {
+                if (temp_val > 1) {
+                    temp_val--;
+                }
+                lcd_need_update = 1;
+            }
+
+            // Button 1 (single click only): Advance to TUN_GREEN without saving Amber
+            if (isButtonPressed(0)) {
+                temp_val = draft_green;
+                if (temp_val < 1)  temp_val = 1;
+                if (temp_val > 99) temp_val = 99;
+                clear_all_button_flags();
+                lcd_clear();
+                lcd_need_update = 1;
+                status = TUN_GREEN;
+            }
+            // Button 4 (single click only): Enter AMBER_SAVE
+            else if (isButtonPressed(3)) {
+                status = AMBER_SAVE;
+            }
+            break;
+
+        case AMBER_SAVE:
+            draft_amber = temp_val;
+            amber_saved = 1;
+
+            temp_val = draft_green;
+            if (temp_val < 1)  temp_val = 1;
+            if (temp_val > 99) temp_val = 99;
+            clear_all_button_flags();
+            lcd_clear();
+            lcd_need_update = 1;
+
+            status = TUN_GREEN;
+            break;
+
+        case TUN_GREEN:
+            tuning_blink_and_update_lcd(GREEN, "TUNING: GREEN   ");
+
+            // Button 2 (click or hold 0.5s): Increase within [1..99], clamp at 99
+            if (isButtonPressed(1) || isButtonLongPressed(1)) {
+                if (temp_val < 99) {
+                    temp_val++;
+                }
+                lcd_need_update = 1;
+            }
+
+            // Button 3 (click or hold 0.5s): Decrease within [1..99], clamp at 1
+            if (isButtonPressed(2) || isButtonLongPressed(2)) {
+                if (temp_val > 1) {
+                    temp_val--;
+                }
+                lcd_need_update = 1;
+            }
+
+            // Button 1 (single click only): Advance to TUN_AUTO_BALANCE without saving Green
+            if (isButtonPressed(0)) {
+                clear_all_button_flags();
+                status = TUN_AUTO_BALANCE;
+            }
+            // Button 4 (single click only): Enter GREEN_SAVE
+            else if (isButtonPressed(3)) {
+                status = GREEN_SAVE;
+            }
+            break;
+
+        case GREEN_SAVE:
+            draft_green = temp_val;
+            green_saved = 1;
+            clear_all_button_flags();
+
+            status = TUN_AUTO_BALANCE;
+            break;
+
+        case TUN_AUTO_BALANCE:
+            // Turn off both roads' lights while balancing and validating (prevents both roads staying Green)
+            traffic_clear(1);
+            traffic_clear(2);
+            tuning_is_valid = 1;
+
+            if (red_saved && amber_saved && green_saved) {
+                // All 3 durations were explicitly saved: check Red == Amber + Green directly
+                if (draft_red != (draft_amber + draft_green)) {
+                    tuning_is_valid = 0;
+                }
+            } else if (red_saved && amber_saved && !green_saved) {
+                // Red and Amber saved -> compute Green = Red - Amber (must be in [1..99])
+                if (draft_red > draft_amber && (draft_red - draft_amber) <= 99) {
+                    draft_green = draft_red - draft_amber;
+                } else {
+                    tuning_is_valid = 0;
+                }
+            } else if (red_saved && !amber_saved && green_saved) {
+                // Red and Green saved -> compute Amber = Red - Green (must be in [1..9])
+                if (draft_red > draft_green && (draft_red - draft_green) <= 9) {
+                    draft_amber = draft_red - draft_green;
+                } else {
+                    tuning_is_valid = 0;
+                }
+            } else if (!red_saved && amber_saved && green_saved) {
+                // Amber and Green saved -> compute Red = Amber + Green (must be in [1..99])
+                if ((draft_amber + draft_green) <= 99) {
+                    draft_red = draft_amber + draft_green;
+                } else {
+                    tuning_is_valid = 0;
+                }
+            } else if (red_saved && !amber_saved && !green_saved) {
+                // Only Red saved -> prefer keeping old Amber and setting Green = Red - Amber
+                if (draft_red > draft_amber && (draft_red - draft_amber) <= 99) {
+                    draft_green = draft_red - draft_amber;
+                } else if (draft_red >= 2) {
+                    // If Red <= old Amber but Red >= 2, set Amber = 1 and Green = Red - 1
+                    draft_amber = 1;
+                    draft_green = draft_red - 1;
+                } else {
+                    // Red == 1 cannot be split into Amber (>=1) + Green (>=1)
+                    tuning_is_valid = 0;
+                }
+            } else if (!red_saved && amber_saved && !green_saved) {
+                // Only Amber saved -> compute Red = Amber + old Green
+                if ((draft_amber + draft_green) <= 99) {
+                    draft_red = draft_amber + draft_green;
+                } else if (draft_amber < 99) {
+                    draft_green = 99 - draft_amber;
+                    draft_red   = 99;
+                } else {
+                    tuning_is_valid = 0;
+                }
+            } else if (!red_saved && !amber_saved && green_saved) {
+                // Only Green saved -> compute Red = old Amber + Green
+                if ((draft_amber + draft_green) <= 99) {
+                    draft_red = draft_amber + draft_green;
+                } else if (draft_green <= 98 && (99 - draft_green) <= 9) {
+                    draft_amber = 99 - draft_green;
+                    draft_red   = 99;
+                } else {
+                    // E.g. Green == 99 requires Red >= 99 + 1 = 100 (> 99, invalid)
+                    tuning_is_valid = 0;
+                }
+            } else {
+                // No light was saved: verify current durations are balanced
+                if (draft_red != (draft_amber + draft_green)) {
+                    tuning_is_valid = 0;
+                }
+            }
+
+            // Final range check: Red [1..99], Amber [1..9], Green [1..99], and Red == Amber + Green
+            if (draft_red < 1 || draft_red > 99 ||
+                draft_amber < 1 || draft_amber > 9 ||
+                draft_green < 1 || draft_green > 99 ||
+                draft_red != (draft_amber + draft_green)) {
+                tuning_is_valid = 0;
+            }
+
+            // Display result in TUN_VALIDATION for 1.5s before returning to AUTO_INIT
+            lcd_clear();
+            lcd_need_update = 1;
+            setTimer(0, 1500);
+            status = TUN_VALIDATION;
+            break;
+
+        case TUN_VALIDATION:
+            if (lcd_need_update) {
+                lcd_need_update = 0;
+                char str_line2[17];
+
+                if (tuning_is_valid) {
+                    // Valid configuration: commit new durations to global variables
+                    time_red   = draft_red;
+                    time_amber = draft_amber;
+                    time_green = draft_green;
+
+                    lcd_set_cursor(0, 0);
+                    lcd_print_string("VALID           ");
+                    snprintf(str_line2, sizeof(str_line2), "R:%02lu A:%02lu G:%02lu  ",
+                             (unsigned long)time_red, (unsigned long)time_amber, (unsigned long)time_green);
+                    lcd_set_cursor(1, 0);
+                    lcd_print_string(str_line2);
+                } else {
+                    // Invalid configuration: display "INVALID" and preserve previous durations
+                    lcd_set_cursor(0, 0);
+                    lcd_print_string("INVALID         ");
+                    snprintf(str_line2, sizeof(str_line2), "R:%02lu A:%02lu G:%02lu  ",
+                             (unsigned long)time_red, (unsigned long)time_amber, (unsigned long)time_green);
+                    lcd_set_cursor(1, 0);
+                    lcd_print_string(str_line2);
+                }
+            }
+
+            // Return to AUTO_INIT after displaying the validation message
+            if (timer_flag[0] == 1) {
+                status = AUTO_INIT;
+            }
+            break;
+
+        default:
+            break;
+    }
+}
+
+/* --------------------------------------------------------------------------
+ * MAIN FSM DISPATCHER (Called every 10ms by the Scheduler)
+ * -------------------------------------------------------------------------- */
+void fsm_run(void) {
+    fsm_automatic_run();
+    fsm_manual_run();
+    fsm_tuning_run();
 }

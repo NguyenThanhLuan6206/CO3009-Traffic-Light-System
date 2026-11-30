@@ -2,18 +2,21 @@
 #define FSM_H
 
 #include <stdint.h>
+#include "global.h"
 
-// Các Mode chính của hệ thống (Đầy đủ Automatic, Manual, Tuning theo yêu cầu BTL)
-#define MODE_AUTOMATIC      1
-#define MODE_MANUAL         2
-#define MODE_TUNING_RED     3
-#define MODE_TUNING_YELLOW  4
-#define MODE_TUNING_GREEN   5
-
-// Khởi tạo trạng thái FSM
+// Initialize FSM and peripherals (LCD, DHT20)
 void fsm_init(void);
 
-// Hàm FSM chính được Scheduler gọi định kỳ (mỗi 10ms)
+// Automatic Mode FSM
+void fsm_automatic_run(void);
+
+// Manual Mode FSM
+void fsm_manual_run(void);
+
+// Tuning Mode FSM
+void fsm_tuning_run(void);
+
+// Main FSM dispatcher called periodically by the Scheduler (every 10ms)
 void fsm_run(void);
 
 #endif

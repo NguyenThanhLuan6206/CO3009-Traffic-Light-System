@@ -1,0 +1,109 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<mxfile host="app.diagrams.net" modified="2026-11-27T04:30:00.000Z" agent="CO3009-FSM-Generator" version="24.7.17" type="device">
+  <diagram id="fsm-tuning-autobalance" name="FSM_Tuning_AutoBalance">
+    <mxGraphModel dx="1380" dy="780" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="1380" pageHeight="780" math="0" shadow="0">
+      <root>
+        <mxCell id="0" />
+        <mxCell id="1" parent="0" />
+        <mxCell id="title" value="FSM Tuning Mode — Auto-Balance &amp; Validation (CO3009)" style="text;html=1;strokeColor=none;fillColor=none;align=center;verticalAlign=middle;whiteSpace=wrap;rounded=0;fontSize=16;fontStyle=1;fontColor=#111111;" vertex="1" parent="1">
+          <mxGeometry x="290" y="14" width="800" height="32" as="geometry" />
+        </mxCell>
+        <mxCell id="ext_man" value="From MANUAL_MODE
+(BTN_MODE)" style="rounded=1;whiteSpace=wrap;html=1;arcSize=14;dashed=1;dashPattern=4 4;fillColor=#fafafa;strokeColor=#444444;fontColor=#222222;fontSize=12;fontStyle=1;strokeWidth=1.4;" vertex="1" parent="1">
+          <mxGeometry x="40" y="155" width="165" height="54" as="geometry" />
+        </mxCell>
+        <mxCell id="ext_auto" value="To AUTO_INIT
+(AUTO_MODE)" style="rounded=1;whiteSpace=wrap;html=1;arcSize=14;dashed=1;dashPattern=4 4;fillColor=#fafafa;strokeColor=#444444;fontColor=#222222;fontSize=12;fontStyle=1;strokeWidth=1.4;" vertex="1" parent="1">
+          <mxGeometry x="40" y="585" width="165" height="54" as="geometry" />
+        </mxCell>
+        <mxCell id="grp_tun" value="TUNING_MODE" style="rounded=1;whiteSpace=wrap;html=1;dashed=1;dashPattern=6 5;fillColor=none;strokeColor=#555555;verticalAlign=top;align=left;spacingLeft=12;spacingTop=6;fontSize=12;fontStyle=1;fontColor=#222222;strokeWidth=1.4;" vertex="1" parent="1">
+          <mxGeometry x="250" y="62" width="1090" height="680" as="geometry" />
+        </mxCell>
+        <mxCell id="tun_init" value="&lt;b&gt;TUN_INIT&lt;/b&gt;&lt;hr/&gt;• Backup old R, G, A&lt;br/&gt;• tmp = current R, G, A&lt;br/&gt;• edR = edG = edA = 0" style="rounded=1;whiteSpace=wrap;html=1;arcSize=12;fillColor=#f2f2f2;strokeColor=#222222;fontColor=#111111;fontSize=11;align=left;verticalAlign=top;spacing=8;strokeWidth=1.5;" vertex="1" parent="1">
+          <mxGeometry x="285" y="130" width="195" height="105" as="geometry" />
+        </mxCell>
+        <mxCell id="tun_red" value="&lt;b&gt;TUN_RED&lt;/b&gt;&lt;hr/&gt;• Blink RED (2Hz)&lt;br/&gt;• Display tmp_R&lt;br/&gt;• INC/DEC: tmp_R ± 1&lt;br/&gt;• Set edR = 1" style="rounded=1;whiteSpace=wrap;html=1;arcSize=12;fillColor=#ffffff;strokeColor=#222222;fontColor=#111111;fontSize=11;align=left;verticalAlign=top;spacing=8;strokeWidth=1.5;" vertex="1" parent="1">
+          <mxGeometry x="545" y="125" width="200" height="115" as="geometry" />
+        </mxCell>
+        <mxCell id="tun_grn" value="&lt;b&gt;TUN_GREEN&lt;/b&gt;&lt;hr/&gt;• Blink GREEN (2Hz)&lt;br/&gt;• Display tmp_G&lt;br/&gt;• INC/DEC: tmp_G ± 1&lt;br/&gt;• Set edG = 1" style="rounded=1;whiteSpace=wrap;html=1;arcSize=12;fillColor=#ffffff;strokeColor=#222222;fontColor=#111111;fontSize=11;align=left;verticalAlign=top;spacing=8;strokeWidth=1.5;" vertex="1" parent="1">
+          <mxGeometry x="815" y="125" width="200" height="115" as="geometry" />
+        </mxCell>
+        <mxCell id="tun_amb" value="&lt;b&gt;TUN_AMBER&lt;/b&gt;&lt;hr/&gt;• Blink AMBER (2Hz)&lt;br/&gt;• Display tmp_A&lt;br/&gt;• INC/DEC: tmp_A ± 1&lt;br/&gt;• Set edA = 1" style="rounded=1;whiteSpace=wrap;html=1;arcSize=12;fillColor=#ffffff;strokeColor=#222222;fontColor=#111111;fontSize=11;align=left;verticalAlign=top;spacing=8;strokeWidth=1.5;" vertex="1" parent="1">
+          <mxGeometry x="1085" y="125" width="200" height="115" as="geometry" />
+        </mxCell>
+        <mxCell id="tun_bal" value="&lt;b&gt;TUN_AUTO_BALANCE&lt;/b&gt;&lt;hr/&gt;&lt;b&gt;Edited 2 lights:&lt;/b&gt;&lt;br/&gt;• R &amp;amp; G → tmp_A = tmp_R - tmp_G&lt;br/&gt;• R &amp;amp; A → tmp_G = tmp_R - tmp_A&lt;br/&gt;• G &amp;amp; A → tmp_R = tmp_G + tmp_A&lt;br/&gt;&lt;b&gt;Edited 1 light only:&lt;/b&gt;&lt;br/&gt;• Only R → tmp_G = tmp_R - tmp_A&lt;br/&gt;• Only A → tmp_G = tmp_R - tmp_A&lt;br/&gt;• Only G → tmp_R = tmp_G + tmp_A&lt;br/&gt;&lt;b&gt;Edited 0 or 3 lights:&lt;/b&gt; Keep tmp" style="rounded=1;whiteSpace=wrap;html=1;arcSize=12;fillColor=#f7f7f7;strokeColor=#222222;fontColor=#111111;fontSize=11;align=left;verticalAlign=top;spacing=8;strokeWidth=1.6;" vertex="1" parent="1">
+          <mxGeometry x="955" y="315" width="330" height="185" as="geometry" />
+        </mxCell>
+        <mxCell id="tun_val" value="&lt;b&gt;TUN_VALIDATE&lt;/b&gt;&lt;hr/&gt;Check constraints:&lt;br/&gt;• 1 ≤ tmp_G ≤ 98&lt;br/&gt;• 1 ≤ tmp_A ≤ 98&lt;br/&gt;• 2 ≤ tmp_R ≤ 99 (no wrap)&lt;br/&gt;• tmp_R == tmp_G + tmp_A&lt;br/&gt;&lt;i&gt;Valid:&lt;/i&gt; Commit R, G, A" style="rounded=1;whiteSpace=wrap;html=1;arcSize=12;fillColor=#f2f2f2;strokeColor=#222222;fontColor=#111111;fontSize=11;align=left;verticalAlign=top;spacing=8;strokeWidth=1.5;" vertex="1" parent="1">
+          <mxGeometry x="545" y="335" width="260" height="145" as="geometry" />
+        </mxCell>
+        <mxCell id="tun_err" value="&lt;b&gt;TUN_ERROR&lt;/b&gt;&lt;hr/&gt;Invalid cases:&lt;br/&gt;• tmp_G ≤ 0 or tmp_A ≤ 0&lt;br/&gt;• tmp_R &amp;gt; 99 / wrap-around&lt;br/&gt;• tmp_R ≠ tmp_G + tmp_A&lt;br/&gt;Action: Rollback old R, G, A&lt;br/&gt;Show Err (blink 2s)" style="rounded=1;whiteSpace=wrap;html=1;arcSize=12;fillColor=#e8e8e8;strokeColor=#111111;fontColor=#111111;fontSize=11;align=left;verticalAlign=top;spacing=8;strokeWidth=2;" vertex="1" parent="1">
+          <mxGeometry x="545" y="550" width="260" height="145" as="geometry" />
+        </mxCell>
+        <mxCell id="e_entry" value="" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;strokeWidth=1.4;strokeColor=#222222;fontSize=11;fontColor=#111111;labelBackgroundColor=#ffffff;endArrow=classic;endFill=1;" edge="1" parent="1" source="ext_man" target="tun_init">
+          <mxGeometry relative="1" as="geometry">
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="e_init_r" value="" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;strokeWidth=1.4;strokeColor=#222222;fontSize=11;fontColor=#111111;labelBackgroundColor=#ffffff;endArrow=classic;endFill=1;" edge="1" parent="1" source="tun_init" target="tun_red">
+          <mxGeometry relative="1" as="geometry">
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="e_r_g" value="SET / MODE" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;strokeWidth=1.4;strokeColor=#222222;fontSize=11;fontColor=#111111;labelBackgroundColor=#ffffff;endArrow=classic;endFill=1;" edge="1" parent="1" source="tun_red" target="tun_grn">
+          <mxGeometry relative="1" as="geometry">
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="e_g_a" value="SET / MODE" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;strokeWidth=1.4;strokeColor=#222222;fontSize=11;fontColor=#111111;labelBackgroundColor=#ffffff;endArrow=classic;endFill=1;" edge="1" parent="1" source="tun_grn" target="tun_amb">
+          <mxGeometry relative="1" as="geometry">
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="e_sr" value="INC / DEC" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;strokeWidth=1.4;strokeColor=#222222;fontSize=11;fontColor=#111111;labelBackgroundColor=#ffffff;endArrow=classic;endFill=1;" edge="1" parent="1" source="tun_red" target="tun_red">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="615" y="92" />
+              <mxPoint x="675" y="92" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="e_sg" value="INC / DEC" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;strokeWidth=1.4;strokeColor=#222222;fontSize=11;fontColor=#111111;labelBackgroundColor=#ffffff;endArrow=classic;endFill=1;" edge="1" parent="1" source="tun_grn" target="tun_grn">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="885" y="92" />
+              <mxPoint x="945" y="92" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="e_sa" value="INC / DEC" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;strokeWidth=1.4;strokeColor=#222222;fontSize=11;fontColor=#111111;labelBackgroundColor=#ffffff;endArrow=classic;endFill=1;" edge="1" parent="1" source="tun_amb" target="tun_amb">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="1155" y="92" />
+              <mxPoint x="1215" y="92" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="e_a_bal" value="SET / MODE" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;strokeWidth=1.4;strokeColor=#222222;fontSize=11;fontColor=#111111;labelBackgroundColor=#ffffff;endArrow=classic;endFill=1;exitX=0.5;exitY=1;exitDx=0;exitDy=0;entryX=0.7;entryY=0;entryDx=0;entryDy=0;" edge="1" parent="1" source="tun_amb" target="tun_bal">
+          <mxGeometry relative="1" as="geometry">
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="e_bal_val" value="auto-adjusted" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;strokeWidth=1.4;strokeColor=#222222;fontSize=11;fontColor=#111111;labelBackgroundColor=#ffffff;endArrow=classic;endFill=1;" edge="1" parent="1" source="tun_bal" target="tun_val">
+          <mxGeometry relative="1" as="geometry">
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="e_val_err" value="Invalid" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;dashed=1;dashPattern=6 4;strokeWidth=1.4;strokeColor=#333333;fontSize=11;fontColor=#111111;labelBackgroundColor=#ffffff;endArrow=classic;endFill=1;" edge="1" parent="1" source="tun_val" target="tun_err">
+          <mxGeometry relative="1" as="geometry">
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="e_val_ok" value="Valid / Commit" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;strokeWidth=1.4;strokeColor=#222222;fontSize=11;fontColor=#111111;labelBackgroundColor=#ffffff;endArrow=classic;endFill=1;exitX=0;exitY=0.5;exitDx=0;exitDy=0;entryX=0.5;entryY=0;entryDx=0;entryDy=0;" edge="1" parent="1" source="tun_val" target="ext_auto">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="122" y="407" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="e_err_ret" value="timeout / Rollback" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;dashed=1;dashPattern=6 4;strokeWidth=1.4;strokeColor=#333333;fontSize=11;fontColor=#111111;labelBackgroundColor=#ffffff;endArrow=classic;endFill=1;exitX=0;exitY=0.5;exitDx=0;exitDy=0;entryX=1;entryY=0.5;entryDx=0;entryDy=0;" edge="1" parent="1" source="tun_err" target="ext_auto">
+          <mxGeometry relative="1" as="geometry">
+          </mxGeometry>
+        </mxCell>
+      </root>
+    </mxGraphModel>
+  </diagram>
+</mxfile>

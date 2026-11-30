@@ -58,12 +58,16 @@ void Error_Handler(void);
 /* USER CODE END EFP */
 
 /* Private defines -----------------------------------------------------------*/
-#define D10_Pin GPIO_PIN_6
-#define D10_GPIO_Port GPIOA
-#define D9_Pin GPIO_PIN_7
-#define D9_GPIO_Port GPIOA
+#define USER_BUTTON_Pin GPIO_PIN_13
+#define USER_BUTTON_GPIO_Port GPIOC
+#define USER_LED1_Pin GPIO_PIN_5
+#define USER_LED1_GPIO_Port GPIOA
 #define D6_Pin GPIO_PIN_10
 #define D6_GPIO_Port GPIOB
+#define D9_Pin GPIO_PIN_7
+#define D9_GPIO_Port GPIOC
+#define USER_LED2_Pin GPIO_PIN_9
+#define USER_LED2_GPIO_Port GPIOC
 #define D7_Pin GPIO_PIN_8
 #define D7_GPIO_Port GPIOA
 #define D8_Pin GPIO_PIN_9
@@ -74,6 +78,8 @@ void Error_Handler(void);
 #define D5_GPIO_Port GPIOB
 #define D4_Pin GPIO_PIN_5
 #define D4_GPIO_Port GPIOB
+#define D10_Pin GPIO_PIN_6
+#define D10_GPIO_Port GPIOB
 /* USER CODE BEGIN Private defines */
 
 /* USER CODE END Private defines */

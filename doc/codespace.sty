@@ -1,0 +1,85 @@
+\ProvidesPackage{codespace}
+
+\RequirePackage{xcolor}
+\RequirePackage{tikz}
+\RequirePackage[framemethod=tikz]{mdframed}
+\RequirePackage{listings,lstautogobble}
+\RequirePackage{fancyvrb,verbatim}
+\RequirePackage{pmboxdraw}
+
+% Color definitions matching the template code block
+\definecolor{codebackground}{HTML}{F2F2F2}
+\definecolor{codeborder}{HTML}{1F3864}
+\definecolor{codebasic}{HTML}{000000}
+
+% Configure mdframed to match the screenshot:
+% dark blue (#1F3864) left border, thin white gap, light grey (#F2F2F2) background
+\mdfsetup{
+  leftline=true,
+  rightline=false,
+  topline=false,
+  bottomline=false,
+  outerlinewidth=1.5pt,
+  outerlinecolor=codeborder,
+  middlelinewidth=2pt,
+  middlelinecolor=white,
+  innerlinewidth=0pt,
+  backgroundcolor=codebackground,
+  innerleftmargin=10pt,
+  innerrightmargin=10pt,
+  innertopmargin=6pt,
+  innerbottommargin=6pt,
+  skipabove=6pt,
+  skipbelow=6pt,
+  nobreak=false
+}
+
+\lstdefinestyle{codestyle}{
+  basicstyle=\color{codebasic}\ttfamily\small,
+  identifierstyle=\color{codebasic},
+  commentstyle=\color{codebasic},
+  stringstyle=\color{codebasic},
+  keywordstyle=\color{codebasic},
+  numbers=none,
+  autogobble=true,
+  breaklines=true,
+  showstringspaces=false,
+  tabsize=4,
+  columns=fullflexible,
+  keepspaces=true,
+  aboveskip=0pt,
+  belowskip=0pt,
+  literate=
+    {–}{{--}}1
+    {├}{{\textSFviii}}1
+    {─}{{\textSFx}}1
+    {│}{{\textSFxi}}1
+    {└}{{\textSFii}}1
+}
+
+\lstset{
+  style=codestyle
+}
+
+% Environment: \begin{codebox}[optional lstset args] ... \end{codebox}
+\lstnewenvironment{codebox}[1][]{%
+  \mdframed%
+  \lstset{style=codestyle,#1}%
+}{%
+  \endmdframed%
+}
+
+% Environment: \begin{code}{language} ... \end{code}
+\lstnewenvironment{code}[1]{%
+  \mdframed%
+  \lstset{style=codestyle}%
+}{%
+  \endmdframed%
+}
+
+% Command to include an external code file: \inputcode[optional lstset args]{language}{path}
+\newcommand{\inputcode}[3][]{%
+  \begin{mdframed}%
+    \lstinputlisting[style=codestyle,#1]{#3}%
+  \end{mdframed}%
+}

@@ -1,0 +1,61 @@
+\documentclass[final]{hcmut-report}
+\usepackage{codespace}
+\usepackage{gensymb,textcomp}
+\usepackage[export]{adjustbox}
+\usepackage[nameinlink]{cleveref}
+
+% =============================================================================
+% Cover Page Metadata Configuration
+% =============================================================================
+\reporttype{COURSE PROJECT REPORT}
+\coursename{COURSE: MICROPROCESSORS -- MICROCONTROLLERS (CO3009)}
+\topictitle{TWO-ROAD TRAFFIC LIGHT SYSTEM\\ON THE XNUCLEO-F103RB BOARD}
+
+\instructor{Dr. Nguyễn Hòa Hưng}
+\classname{[L0x]}
+\groupname{[XX]}
+
+\memberrows{%
+  1 & [Full name] & [Student ID] & [Group] & [Main tasks] & [..]\% \\
+  \hline
+  2 & [Full name] & [Student ID] & [Group] & [Main tasks] & [..]\% \\
+  \hline
+  3 & [Full name] & [Student ID] & [Group] & [Main tasks] & [..]\% \\
+  \hline
+}
+
+\githublink{\linktext{https://github.com/<account>/<repo-name>}}
+\submissionbranch{[e.g. main / v1.0-final]}
+\commitid{[First 7 characters of the commit, e.g. a1b2c3d]}
+
+\reportplace{Ho Chi Minh City}
+\reporttime{... / ....}
+
+\begin{document}
+
+% Cover page
+\coverpage
+
+% Table of Contents
+\maketoc
+
+% Main Report Chapters
+\input{chapter/1_introduction}
+\input{chapter/2_design}
+\input{chapter/3_implementation}
+\input{chapter/4_conclusion}
+\input{chapter/5_usage_guide}
+
+% References
+\section*{References}
+\addcontentsline{toc}{section}{References}
+\begin{enumerate}[label={[\arabic*]}, leftmargin=*]
+  \item {[Reference 1]}
+  \item {[Reference 2]}
+\end{enumerate}
+
+% To use BibTeX from ref/references.bib instead, uncomment below:
+% \bibliographystyle{plain}
+% \bibliography{ref/references}
+
+\end{document}

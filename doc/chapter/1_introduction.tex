@@ -1,0 +1,46 @@
+\section{Project Introduction}
+
+\subsection{Overview}
+\guide{Briefly describe the problem: a traffic light system for a two-road intersection, the hardware platform (XNUCLEO-F103RB), the peripherals used (2 light modules, 2 button modules, DHT20, I2C LCD) and the project objectives.}
+
+[Content]
+
+\begin{figure}[H]
+    \centering
+    \figureplaceholder{[Insert a photo of the group's complete hardware system]}
+    % \includegraphics[width=0.8\textwidth]{graphic/hardware_system.png}
+    \caption{Complete hardware system}
+    \label{fig:complete_hardware_system}
+\end{figure}
+
+\subsection{System Functions}
+\guide{List all functions the group has implemented. Additional extended functions may be included (if any).}
+
+\noindent
+\begin{tabularx}{\textwidth}{|c|p{3.8cm}|X|p{3.8cm}|}
+    \hline
+    \rowcolor{tableheader}
+    \textbf{No.} & \textbf{Function} & \textbf{Description} & \textbf{Operation / Buttons} \\
+    \hline
+    1 & Automatic mode & [Description] & {[...]} \\
+    \hline
+    2 & Manual mode & [Description] & {[...]} \\
+    \hline
+    3 & Timing adjustment mode & [Description: adjusting Red -- Green -- Amber durations] & {[...]} \\
+    \hline
+    4 & Temperature and humidity display & [Description: DHT20 read period, LCD display format] & {[...]} \\
+    \hline
+    5 & [Extended function] & [Description] & {[...]} \\
+    \hline
+\end{tabularx}
+
+\subsection{System Block Diagram}
+\guide{Draw a block diagram showing the system layers: hardware layer (GPIO, I2C, Timer), driver/module layer (button, software timer, DHT20, LCD, traffic light), scheduler layer and application layer (the state machines).}
+
+\begin{figure}[H]
+    \centering
+    \figureplaceholder{[Insert system block diagram]}
+    % \includegraphics[width=0.85\textwidth]{graphic/system_block_diagram.png}
+    \caption{System block diagram}
+    \label{fig:system_block_diagram}
+\end{figure}

@@ -22,7 +22,14 @@
 
 /* Private includes ----------------------------------------------------------*/
 /* USER CODE BEGIN Includes */
-
+#include "global.h"
+#include "scheduler.h"
+#include "software_timer.h"
+#include "button.h"
+#include "traffic_light.h"
+#include "lcd.h"
+#include "dht20.h"
+#include "fsm.h"
 /* USER CODE END Includes */
 
 /* Private typedef -----------------------------------------------------------*/
@@ -59,7 +66,10 @@ static void MX_TIM2_Init(void);
 
 /* Private user code ---------------------------------------------------------*/
 /* USER CODE BEGIN 0 */
-
+// Task chop LED tich hop tren mach (PA5 - USER_LED1) moi 0.5s de bao hieu Scheduler hoat dong
+void heartbeat_led_task(void) {
+    HAL_GPIO_TogglePin(USER_LED1_GPIO_Port, USER_LED1_Pin);
+}
 /* USER CODE END 0 */
 
 /**
@@ -69,42 +79,7 @@ static void MX_TIM2_Init(void);
 int main(void)
 {
   /* USER CODE BEGIN 1 */
-	/* 1. Hàm test cho Cụm đèn 1 (Chân D3, D4) */
-	void traffic_light_1_test(void) {
-	    static uint8_t state1 = 0;
-	    state1 = (state1 + 1) % 3; // Luân chuyển 0 -> 1 -> 2 -> 0
 
-	    if (state1 == 0) {
-	        // Bật Đỏ (Giả sử D3=0, D4=1)
-	        HAL_GPIO_WritePin(GPIOB, GPIO_PIN_3, GPIO_PIN_RESET);
-	        HAL_GPIO_WritePin(GPIOB, GPIO_PIN_4, GPIO_PIN_SET);
-	    } else if (state1 == 1) {
-	        // Bật Vàng (Giả sử D3=1, D4=0)
-	        HAL_GPIO_WritePin(GPIOB, GPIO_PIN_3, GPIO_PIN_SET);
-	        HAL_GPIO_WritePin(GPIOB, GPIO_PIN_4, GPIO_PIN_RESET);
-	    } else {
-	        // Bật Xanh (Giả sử D3=1, D4=1)
-	        HAL_GPIO_WritePin(GPIOB, GPIO_PIN_3, GPIO_PIN_SET);
-	        HAL_GPIO_WritePin(GPIOB, GPIO_PIN_4, GPIO_PIN_SET);
-	    }
-	}
-
-	/* 2. Hàm test cho Cụm đèn 2 (Chân D5, D6) */
-	void traffic_light_2_test(void) {
-	    static uint8_t state2 = 0;
-	    state2 = (state2 + 1) % 3;
-
-	    if (state2 == 0) {
-	        HAL_GPIO_WritePin(GPIOB, GPIO_PIN_5, GPIO_PIN_RESET);
-	        HAL_GPIO_WritePin(GPIOB, GPIO_PIN_6, GPIO_PIN_SET);
-	    } else if (state2 == 1) {
-	        HAL_GPIO_WritePin(GPIOB, GPIO_PIN_5, GPIO_PIN_SET);
-	        HAL_GPIO_WritePin(GPIOB, GPIO_PIN_6, GPIO_PIN_RESET);
-	    } else {
-	        HAL_GPIO_WritePin(GPIOB, GPIO_PIN_5, GPIO_PIN_SET);
-	        HAL_GPIO_WritePin(GPIOB, GPIO_PIN_6, GPIO_PIN_SET);
-	    }
-	}
   /* USER CODE END 1 */
 
   /* MCU Configuration--------------------------------------------------------*/
@@ -128,12 +103,20 @@ int main(void)
   MX_I2C1_Init();
   MX_TIM2_Init();
   /* USER CODE BEGIN 2 */
-  HAL_TIM_Base_Start_IT(&htim2);
+  // Khoi tao cac module ho tro va FSM
   SCH_Init();
+  button_init();
+  traffic_light_init();
+  fsm_init();
 
-  // Thêm task chớp LED 1 chu kỳ 0.5s (50 tick) và LED 2 chu kỳ 1s (100 tick)
-  SCH_Add_Task(traffic_light_1_test, 0, 50);
-  SCH_Add_Task(traffic_light_2_test, 0, 100);
+  // Bat dau ngat Timer 2 (chu ky 10ms) cho Scheduler
+  HAL_TIM_Base_Start_IT(&htim2);
+
+  // Dang ky cac tac vu dinh ky vao O(1) Scheduler (1 tick = 10ms)
+  SCH_Add_Task(timer_run, 0, 1);           // Cap nhat software timer moi 10ms (1 tick)
+  SCH_Add_Task(button_read, 0, 1);         // Doc va chong doi 4 nut nhan moi 10ms (1 tick)
+  SCH_Add_Task(fsm_run, 1, 1);             // Thuc thi may trang thai FSM moi 10ms (1 tick)
+  SCH_Add_Task(heartbeat_led_task, 0, 50); // Chop LED PA5 chu ky 500ms (50 ticks)
   /* USER CODE END 2 */
 
   /* Infinite loop */
@@ -141,8 +124,9 @@ int main(void)
   while (1)
   {
     /* USER CODE END WHILE */
-	  SCH_Dispatch_Tasks();
+
     /* USER CODE BEGIN 3 */
+    SCH_Dispatch_Tasks();
   }
   /* USER CODE END 3 */
 }
@@ -271,17 +255,31 @@ static void MX_GPIO_Init(void)
   GPIO_InitTypeDef GPIO_InitStruct = {0};
 
   /* GPIO Ports Clock Enable */
+  __HAL_RCC_GPIOC_CLK_ENABLE();
   __HAL_RCC_GPIOA_CLK_ENABLE();
   __HAL_RCC_GPIOB_CLK_ENABLE();
 
   /*Configure GPIO pin Output Level */
+  HAL_GPIO_WritePin(USER_LED1_GPIO_Port, USER_LED1_Pin, GPIO_PIN_RESET);
+
+  /*Configure GPIO pin Output Level */
   HAL_GPIO_WritePin(GPIOB, D6_Pin|D3_Pin|D5_Pin|D4_Pin, GPIO_PIN_RESET);
 
-  /*Configure GPIO pins : D10_Pin D9_Pin D7_Pin D8_Pin */
-  GPIO_InitStruct.Pin = D10_Pin|D9_Pin|D7_Pin|D8_Pin;
+  /*Configure GPIO pin Output Level */
+  HAL_GPIO_WritePin(USER_LED2_GPIO_Port, USER_LED2_Pin, GPIO_PIN_RESET);
+
+  /*Configure GPIO pins : USER_BUTTON_Pin D9_Pin */
+  GPIO_InitStruct.Pin = USER_BUTTON_Pin|D9_Pin;
   GPIO_InitStruct.Mode = GPIO_MODE_INPUT;
+  GPIO_InitStruct.Pull = GPIO_PULLUP;
+  HAL_GPIO_Init(GPIOC, &GPIO_InitStruct);
+
+  /*Configure GPIO pin : USER_LED1_Pin */
+  GPIO_InitStruct.Pin = USER_LED1_Pin;
+  GPIO_InitStruct.Mode = GPIO_MODE_OUTPUT_PP;
   GPIO_InitStruct.Pull = GPIO_NOPULL;
-  HAL_GPIO_Init(GPIOA, &GPIO_InitStruct);
+  GPIO_InitStruct.Speed = GPIO_SPEED_FREQ_LOW;
+  HAL_GPIO_Init(USER_LED1_GPIO_Port, &GPIO_InitStruct);
 
   /*Configure GPIO pins : D6_Pin D3_Pin D5_Pin D4_Pin */
   GPIO_InitStruct.Pin = D6_Pin|D3_Pin|D5_Pin|D4_Pin;
@@ -290,11 +288,29 @@ static void MX_GPIO_Init(void)
   GPIO_InitStruct.Speed = GPIO_SPEED_FREQ_LOW;
   HAL_GPIO_Init(GPIOB, &GPIO_InitStruct);
 
+  /*Configure GPIO pin : USER_LED2_Pin */
+  GPIO_InitStruct.Pin = USER_LED2_Pin;
+  GPIO_InitStruct.Mode = GPIO_MODE_OUTPUT_PP;
+  GPIO_InitStruct.Pull = GPIO_NOPULL;
+  GPIO_InitStruct.Speed = GPIO_SPEED_FREQ_LOW;
+  HAL_GPIO_Init(USER_LED2_GPIO_Port, &GPIO_InitStruct);
+
+  /*Configure GPIO pins : D7_Pin D8_Pin */
+  GPIO_InitStruct.Pin = D7_Pin|D8_Pin;
+  GPIO_InitStruct.Mode = GPIO_MODE_INPUT;
+  GPIO_InitStruct.Pull = GPIO_PULLUP;
+  HAL_GPIO_Init(GPIOA, &GPIO_InitStruct);
+
+  /*Configure GPIO pin : D10_Pin */
+  GPIO_InitStruct.Pin = D10_Pin;
+  GPIO_InitStruct.Mode = GPIO_MODE_INPUT;
+  GPIO_InitStruct.Pull = GPIO_PULLUP;
+  HAL_GPIO_Init(D10_GPIO_Port, &GPIO_InitStruct);
+
 }
 
 /* USER CODE BEGIN 4 */
 void HAL_TIM_PeriodElapsedCallback(TIM_HandleTypeDef *htim) {
-    // Giả sử bạn cấu hình TIM2 sinh ngắt mỗi 10ms trên CubeIDE
     if (htim->Instance == TIM2) {
         SCH_Update();
     }

@@ -1,0 +1,224 @@
+\section{Project Implementation}
+
+\subsection{Hardware Connections}
+\guide{Look up the XNUCLEO-F103RB schematic to fill in the STM32 pin corresponding to each Arduino pin. Present the GPIO configuration code (excerpted from MX\_GPIO\_Init or the .ioc file).}
+
+\noindent
+\begin{tabularx}{\textwidth}{|p{3.4cm}|p{2.4cm}|p{2.4cm}|p{2.8cm}|X|}
+    \hline
+    \rowcolor{tableheader}
+    \textbf{Device} & \textbf{Arduino pin} & \textbf{STM32 pin} & \textbf{GPIO mode} & \textbf{Name (User Label)} \\
+    \hline
+    Traffic light 1 & D3 & [Pxx] & [Output PP] & {[...]} \\
+    \hline
+    Traffic light 1 & D4 & [Pxx] & [Output PP] & {[...]} \\
+    \hline
+    Traffic light 2 & D5 & [Pxx] & [Output PP] & {[...]} \\
+    \hline
+    Traffic light 2 & D6 & [Pxx] & [Output PP] & {[...]} \\
+    \hline
+    Buttons 1, 2 & D7, D8 & [Pxx, Pxx] & [Input, Pull-?] & {[...]} \\
+    \hline
+    Buttons 3, 4 & D9, D10 & [Pxx, Pxx] & [Input, Pull-?] & {[...]} \\
+    \hline
+    On-board LEDs & -- & PA5, PC9 & Output PP & {[...]} \\
+    \hline
+    USER button & -- & PC13 & [Input] & {[...]} \\
+    \hline
+    DHT20, LCD (I2C) & Khe I2C & [SCL, SDA] & I2C & [Address: 0x.., 0x..] \\
+    \hline
+\end{tabularx}
+
+\vspace{8pt}
+\guide{Present the test results used to determine the 2-signal combinations that control each light module.}
+
+\noindent
+\begin{tabularx}{\textwidth}{|>{\centering\arraybackslash}p{3cm}|>{\centering\arraybackslash}p{3cm}|X|}
+    \hline
+    \rowcolor{tableheader}
+    \textbf{Signal 1} & \textbf{Signal 2} & \textbf{Light state} \\
+    \hline
+    0 & 0 & {[...]} \\
+    \hline
+    0 & 1 & {[...]} \\
+    \hline
+    1 & 0 & {[...]} \\
+    \hline
+    1 & 1 & {[...]} \\
+    \hline
+\end{tabularx}
+
+\begin{codebox}
+/* GPIO configuration excerpt (main.c - MX_GPIO_Init) */
+static void MX_GPIO_Init(void) {
+    // TODO: paste the group's source code
+}
+\end{codebox}
+
+\subsection{Scheduler Implementation}
+
+\subsubsection{Choice of Data Structure}
+\guide{Present the choice of Array or Linked List, compare their pros and cons, and justify the choice. Explain how the task list is organized (e.g. sorted by relative Delay) so that SCH\_Update is O(1).}
+
+\begin{codebox}
+typedef struct {
+    void   (*pTask)(void);
+    uint32_t Delay;
+    uint32_t Period;
+    uint8_t  RunMe;
+    uint32_t TaskID;
+} sTask;
+
+// TODO: declare the group's data structure
+\end{codebox}
+
+\subsubsection{Function Implementation}
+\guide{For each function, present the source code and explain the algorithm. In particular, for SCH\_Add\_Task explain how a task is inserted at the correct position and how the relative Delay of the following tasks is updated; for SCH\_Dispatch\_Tasks explain how one-shot tasks (Period = 0) and periodic tasks are handled.}
+
+\noindent
+\begin{tabularx}{\textwidth}{|p{4.2cm}|p{2.5cm}|X|}
+    \hline
+    \rowcolor{tableheader}
+    \textbf{Function} & \textbf{Complexity} & \textbf{Explanation} \\
+    \hline
+    SCH\_Init & {[...]} & {[...]} \\
+    \hline
+    SCH\_Add\_Task & [O(n)] & {[...]} \\
+    \hline
+    SCH\_Delete\_Task & {[...]} & {[...]} \\
+    \hline
+    SCH\_Update & O(1) & {[...]} \\
+    \hline
+    SCH\_Dispatch\_Tasks & {[...]} & {[...]} \\
+    \hline
+\end{tabularx}
+
+\begin{codebox}
+void SCH_Update(void) {
+    // TODO: paste the group's source code
+}
+\end{codebox}
+
+\subsubsection{System Task List}
+
+\noindent
+\begin{tabularx}{\textwidth}{|p{3.8cm}|p{2.5cm}|p{2.5cm}|X|}
+    \hline
+    \rowcolor{tableheader}
+    \textbf{Task} & \textbf{Delay (ms)} & \textbf{Period (ms)} & \textbf{Description} \\
+    \hline
+    [button\_reading] & {[...]} & [10] & [Read button states] \\
+    \hline
+    [fsm\_run] & {[...]} & {[...]} & {[...]} \\
+    \hline
+    [dht20\_read] & {[...]} & {[...]} & {[...]} \\
+    \hline
+    [lcd\_update] & {[...]} & {[...]} & {[...]} \\
+    \hline
+    [one-shot task] & {[...]} & 0 & {[...]} \\
+    \hline
+\end{tabularx}
+
+\vspace{6pt}
+\guide{State the timer interrupt period (tick) used for SCH\_Update and how the corresponding Prescaler/Counter Period are calculated.}
+
+\subsection{Supporting Module Implementation}
+\guide{For each module, present: its function, its API in the .h file, and an explanation of the key parts of the implementation. These are usually the hardware-dependent modules.}
+
+\subsubsection{Software Timer}
+[Content]
+
+\subsubsection{Button}
+\guide{Explain the debouncing mechanism and long-press detection (if any).}
+
+[Content]
+
+\subsubsection{Traffic Light Control Module}
+[Content]
+
+\subsubsection{DHT20 and LCD (I2C)}
+\guide{Present the I2C addresses, the communication sequence for reading DHT20 data, the temperature/humidity conversion formulas, and the LCD display functions.}
+
+[Content]
+
+\noindent
+\begin{tabularx}{\textwidth}{|p{3.5cm}|p{4.2cm}|X|}
+    \hline
+    \rowcolor{tableheader}
+    \textbf{Module} & \textbf{File} & \textbf{Main functions (API)} \\
+    \hline
+    Software Timer & software\_timer.h / .c & {[...]} \\
+    \hline
+    Button & button.h / .c & {[...]} \\
+    \hline
+    Traffic light & {[...]}.h / .c & {[...]} \\
+    \hline
+    DHT20 & {[...]}.h / .c & {[...]} \\
+    \hline
+    LCD & {[...]}.h / .c & {[...]} \\
+    \hline
+\end{tabularx}
+
+\subsection{State Machine Design}
+\guide{Draw each state machine in detail. Each state must show the light state of both roads; each transition must show its event and action. Include a state transition table.}
+
+\subsubsection{Automatic Mode State Machine}
+
+\begin{figure}[H]
+    \centering
+    \figureplaceholder{[Insert automatic mode state machine diagram]}
+    % \includegraphics[width=0.85\textwidth]{graphic/automatic_fsm.png}
+    \caption{Automatic mode state machine}
+    \label{fig:automatic_fsm}
+\end{figure}
+
+\noindent
+\begin{tabularx}{\textwidth}{|p{3.6cm}|p{2.0cm}|p{2.0cm}|X|p{3.6cm}|}
+    \hline
+    \rowcolor{tableheader}
+    \textbf{State} & \textbf{Road 1} & \textbf{Road 2} & \textbf{Event} & \textbf{Next state} \\
+    \hline
+    [RED1\_GREEN2] & Red & Xanh & [timeout] & [RED1\_AMBER2] \\
+    \hline
+    {[...]} & {[...]} & {[...]} & {[...]} & {[...]} \\
+    \hline
+\end{tabularx}
+
+\subsubsection{Manual Mode State Machine}
+
+\begin{figure}[H]
+    \centering
+    \figureplaceholder{[Insert manual mode state machine diagram]}
+    % \includegraphics[width=0.85\textwidth]{graphic/manual_fsm.png}
+    \caption{Manual mode state machine}
+    \label{fig:manual_fsm}
+\end{figure}
+
+\subsubsection{Timing Adjustment Mode State Machine}
+
+\begin{figure}[H]
+    \centering
+    \figureplaceholder{[Insert timing adjustment mode state machine diagram]}
+    % \includegraphics[width=0.85\textwidth]{graphic/tuning_fsm.png}
+    \caption{Timing adjustment mode state machine}
+    \label{fig:tuning_fsm}
+\end{figure}
+
+\subsection{State Machine Implementation}
+\guide{Present and explain the source code of the fsm\_*.c files. Show that the state machines contain no hardware-access calls -- all light control, button reading and LCD display go through the modules in section 3.3. Present the file, function and variable naming conventions the group uses.}
+
+\begin{codebox}
+/* fsm_automatic.c */
+#include "fsm_automatic.h"
+
+void fsm_automatic_run(void) {
+    switch (status) {
+    case INIT:
+        // TODO
+        break;
+    // ...
+    default:
+        break;
+    }
+}
+\end{codebox}

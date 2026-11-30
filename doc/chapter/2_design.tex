@@ -1,0 +1,63 @@
+\section{Project Design}
+
+\subsection{Overview of Operating Modes}
+\guide{Present the 3 main modes: Automatic -- Manual -- Timing adjustment. State clearly the system's startup state after power-on/reset and the function of each button in each mode.}
+
+\noindent
+\begin{tabularx}{\textwidth}{|p{3.6cm}|X|X|X|}
+    \hline
+    \rowcolor{tableheader}
+    \textbf{Button} & \textbf{Automatic mode} & \textbf{Manual mode} & \textbf{Timing adjustment mode} \\
+    \hline
+    Button 1 (D7) & {[...]} & {[...]} & {[...]} \\
+    \hline
+    Button 2 (D8) & {[...]} & {[...]} & {[...]} \\
+    \hline
+    Button 3 (D9) & {[...]} & {[...]} & {[...]} \\
+    \hline
+    Button 4 (D10) & {[...]} & {[...]} & {[...]} \\
+    \hline
+    USER button (PC13) & {[...]} & {[...]} & {[...]} \\
+    \hline
+\end{tabularx}
+
+\subsection{Mode-Switching State Machine}
+\guide{Draw the top-level state machine, where each state is a main mode. Label each transition with its event (button press, long press, timeout\ldots).}
+
+\begin{figure}[H]
+    \centering
+    \figureplaceholder{[Insert mode-switching state machine diagram]}
+    % \includegraphics[width=0.85\textwidth]{graphic/mode_switching_fsm.png}
+    \caption{State machine for switching between modes}
+    \label{fig:mode_switching_fsm}
+\end{figure}
+
+\noindent
+\begin{tabularx}{\textwidth}{|p{3.2cm}|p{3.2cm}|p{3.2cm}|X|}
+    \hline
+    \rowcolor{tableheader}
+    \textbf{Current mode} & \textbf{Event} & \textbf{Next mode} & \textbf{Action on transition} \\
+    \hline
+    AUTOMATIC & {[...]} & MANUAL & {[...]} \\
+    \hline
+    MANUAL & {[...]} & TUNING & {[...]} \\
+    \hline
+    TUNING & {[...]} & AUTOMATIC & {[...]} \\
+    \hline
+    {[...]} & {[...]} & {[...]} & {[...]} \\
+    \hline
+\end{tabularx}
+
+\subsection{Analysis of Transitions Between Main Modes}
+\guide{This is the key part of the report. For each transition between the main modes (e.g. from automatic to manual), explain in detail: (1) the light state of both roads right after the transition; (2) how software timers and scheduler tasks are added/deleted/re-initialized; (3) how the timing counter variables are handled; (4) how the LCD content changes; (5) how the system guarantees safety (never letting both roads be Green at the same time).}
+
+\subsubsection{From Automatic Mode to Manual Mode}
+[Content]
+
+\subsubsection{From Manual Mode to Timing Adjustment Mode}
+[Content]
+
+\subsubsection{From Timing Adjustment Mode Back to Automatic Mode}
+\guide{Explain how the new durations are validated (e.g. constraints between the Red, Green and Amber durations) and how the new durations are applied to the automatic cycle.}
+
+[Content]

@@ -6,8 +6,8 @@
 #define BUTTON_IS_RELEASED GPIO_PIN_SET
 
 // Cấu hình Port và Pin cho 4 nút nhấn (Bạn cần thay đổi lại cho khớp với .ioc sau)
-static GPIO_TypeDef* BUTTON_PORT[NUM_BUTTONS] = {BTN_1_GPIO_Port, BTN_2_GPIO_Port, BTN_3_GPIO_Port, BTN_4_GPIO_Port};
-static uint16_t BUTTON_PIN[NUM_BUTTONS]       = {BTN_1_Pin, BTN_2_Pin, BTN_3_Pin, BTN_4_Pin};
+static GPIO_TypeDef* BUTTON_PORT[NUM_BUTTONS] = {D7_GPIO_Port, D8_GPIO_Port, D9_GPIO_Port, D10_GPIO_Port};
+static uint16_t BUTTON_PIN[NUM_BUTTONS]       = {D7_Pin, D8_Pin, D9_Pin, D10_Pin};
 
 // Các buffer dùng cho việc chống dội (lấy từ logic của bạn)
 static GPIO_PinState debounceBuffer1[NUM_BUTTONS];

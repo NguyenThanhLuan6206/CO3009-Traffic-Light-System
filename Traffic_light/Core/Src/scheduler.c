@@ -27,6 +27,7 @@ void SCH_Init(void) {
 
 /* --------------------------------------------------------
  * 2. Hàm cập nhật định kỳ (gọi trong ngắt Timer mỗi 10ms)
+ *    Độ phức tạp O(1): chỉ xử lý phần tử đầu danh sách
  * -------------------------------------------------------- */
 void SCH_Update(void) {
     // Nếu không có task nào, thoát ngay lập tức
@@ -48,7 +49,7 @@ void SCH_Update(void) {
 uint32_t SCH_Add_Task(void (*pFunc)(void), uint32_t DELAY, uint32_t PERIOD) {
     // 1. Kiểm tra tràn mảng
     if (SCH_count >= SCH_MAX_TASKS) {
-        return 0; // Trả về 0 (hoặc mã lỗi) nếu mảng đã đầy
+        return 0; // Trả về 0 nếu mảng đã đầy
     }
 
     uint32_t newDelay = DELAY;
@@ -56,13 +57,9 @@ uint32_t SCH_Add_Task(void (*pFunc)(void), uint32_t DELAY, uint32_t PERIOD) {
 
     // 2. Tìm vị trí chèn và tính toán Delay tương đối
     for (index = 0; index < SCH_count; index++) {
-        if (newDelay > SCH_tasks_G[index].Delay) {
-            // Nếu thời gian chạy của task mới lâu hơn task hiện tại,
-            // trừ đi thời gian của task hiện tại và tiếp tục duyệt.
+        if (newDelay >= SCH_tasks_G[index].Delay) {
             newDelay -= SCH_tasks_G[index].Delay;
         } else {
-            // Nếu thời gian chạy của task mới nhỏ hơn hoặc bằng,
-            // đây chính là vị trí cần chèn.
             break;
         }
     }
@@ -72,19 +69,20 @@ uint32_t SCH_Add_Task(void (*pFunc)(void), uint32_t DELAY, uint32_t PERIOD) {
         SCH_tasks_G[i] = SCH_tasks_G[i - 1];
     }
 
-    // 4. Chèn task mới vào vị trí index
+    // 4. Cập nhật lại Delay của task đứng liền sau (tại index + 1)
+    // LƯU Ý: Chỉ cập nhật khi index < SCH_count (tức là có task đứng sau nó!)
+    if (index < SCH_count) {
+        SCH_tasks_G[index + 1].Delay -= newDelay;
+    }
+
+    // 5. Chèn task mới vào vị trí index
     SCH_tasks_G[index].pTask = pFunc;
     SCH_tasks_G[index].Delay = newDelay;
     SCH_tasks_G[index].Period = PERIOD;
-    SCH_tasks_G[index].RunMe = 0;
+    SCH_tasks_G[index].RunMe = (newDelay == 0) ? 1 : 0;
 
     current_task_id++;
     SCH_tasks_G[index].TaskID = current_task_id;
-
-    // 5. Cập nhật lại Delay của task bị đẩy lùi về sau (task tại index + 1)
-    if (index + 1 <= SCH_count) { // Nếu có task đứng sau task vừa chèn
-        SCH_tasks_G[index + 1].Delay -= newDelay;
-    }
 
     SCH_count++;
     return SCH_tasks_G[index].TaskID;
@@ -107,10 +105,10 @@ uint8_t SCH_Delete_Task(uint32_t taskID) {
 
     if (found == 0) return 0; // Trả về 0 nếu không tìm thấy task
 
-    // QUAN TRỌNG: Nếu task bị xóa không phải là task ở cuối cùng,
-    // phải cộng dồn Delay của nó cho task đứng liền sau để trục thời gian không bị gãy.
+    // Nếu task bị xóa không phải là task ở cuối cùng,
+    // cộng dồn Delay của nó cho task đứng liền sau để giữ đúng trục thời gian.
     if (index + 1 < SCH_count) {
-        SCH_tasks_G[index + 1].Delay += SCH_tasks_G[index].Delay;[cite: 12]
+        SCH_tasks_G[index + 1].Delay += SCH_tasks_G[index].Delay;
     }
 
     // Dịch chuyển các task phía sau lên trước 1 ô để lấp chỗ trống
@@ -126,6 +124,12 @@ uint8_t SCH_Delete_Task(uint32_t taskID) {
     SCH_tasks_G[SCH_count - 1].TaskID = 0;
 
     SCH_count--;
+
+    // Nếu task mới được đôn lên đầu hàng đợi cũng có Delay == 0 thì bật sẵn cờ RunMe
+    if (SCH_count > 0 && SCH_tasks_G[0].Delay == 0) {
+        SCH_tasks_G[0].RunMe = 1;
+    }
+
     return 1; // Xóa thành công
 }
 
@@ -133,23 +137,24 @@ uint8_t SCH_Delete_Task(uint32_t taskID) {
  * 5. Hàm thực thi task (được gọi liên tục trong while(1))
  * -------------------------------------------------------- */
 void SCH_Dispatch_Tasks(void) {
-    // Chỉ kiểm tra task ở đầu mảng (index 0)
-    if (SCH_count > 0 && SCH_tasks_G[0].RunMe > 0) {
-        // Lưu tạm thông tin của task trước khi thực thi và xóa
+    // Thực thi tất cả các task ở đầu mảng đã tới hạn (Delay == 0 / RunMe > 0)
+    while (SCH_count > 0 && SCH_tasks_G[0].RunMe > 0) {
         void (*pFunction)(void) = SCH_tasks_G[0].pTask;
         uint32_t period = SCH_tasks_G[0].Period;
         uint32_t id = SCH_tasks_G[0].TaskID;
 
         // 1. Thực thi hàm chức năng của task
-        (*pFunction)();
+        if (pFunction != 0) {
+            (*pFunction)();
+        }
 
         // 2. Xóa task ra khỏi phần đầu của danh sách
-        SCH_Delete_Task(id);[cite: 12]
+        SCH_Delete_Task(id);
 
         // 3. Nếu đây là task định kỳ (Period > 0), nạp lại nó vào hệ thống
         // Lưu ý: Task chạy 1 lần (one-shot, Period = 0) sẽ không được add lại
         if (period > 0) {
-            SCH_Add_Task(pFunction, period, period);[cite: 12]
+            SCH_Add_Task(pFunction, period, period);
         }
     }
 }

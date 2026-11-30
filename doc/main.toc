@@ -1,0 +1,37 @@
+\babel@toc {english}{}\relax 
+\contentsline {section}{\numberline {1}Project Introduction}{4}{section.1}%
+\contentsline {subsection}{\numberline {1.1}Overview}{4}{subsection.1.1}%
+\contentsline {subsection}{\numberline {1.2}System Functions}{4}{subsection.1.2}%
+\contentsline {subsection}{\numberline {1.3}System Block Diagram}{5}{subsection.1.3}%
+\contentsline {section}{\numberline {2}Project Design}{5}{section.2}%
+\contentsline {subsection}{\numberline {2.1}Overview of Operating Modes}{5}{subsection.2.1}%
+\contentsline {subsection}{\numberline {2.2}Mode-Switching State Machine}{5}{subsection.2.2}%
+\contentsline {subsection}{\numberline {2.3}Analysis of Transitions Between Main Modes}{6}{subsection.2.3}%
+\contentsline {subsubsection}{\numberline {2.3.1}From Automatic Mode to Manual Mode}{6}{subsubsection.2.3.1}%
+\contentsline {subsubsection}{\numberline {2.3.2}From Manual Mode to Timing Adjustment Mode}{6}{subsubsection.2.3.2}%
+\contentsline {subsubsection}{\numberline {2.3.3}From Timing Adjustment Mode Back to Automatic Mode}{6}{subsubsection.2.3.3}%
+\contentsline {section}{\numberline {3}Project Implementation}{7}{section.3}%
+\contentsline {subsection}{\numberline {3.1}Hardware Connections}{7}{subsection.3.1}%
+\contentsline {subsection}{\numberline {3.2}Scheduler Implementation}{8}{subsection.3.2}%
+\contentsline {subsubsection}{\numberline {3.2.1}Choice of Data Structure}{8}{subsubsection.3.2.1}%
+\contentsline {subsubsection}{\numberline {3.2.2}Function Implementation}{8}{subsubsection.3.2.2}%
+\contentsline {subsubsection}{\numberline {3.2.3}System Task List}{9}{subsubsection.3.2.3}%
+\contentsline {subsection}{\numberline {3.3}Supporting Module Implementation}{9}{subsection.3.3}%
+\contentsline {subsubsection}{\numberline {3.3.1}Software Timer}{9}{subsubsection.3.3.1}%
+\contentsline {subsubsection}{\numberline {3.3.2}Button}{10}{subsubsection.3.3.2}%
+\contentsline {subsubsection}{\numberline {3.3.3}Traffic Light Control Module}{10}{subsubsection.3.3.3}%
+\contentsline {subsubsection}{\numberline {3.3.4}DHT20 and LCD (I2C)}{10}{subsubsection.3.3.4}%
+\contentsline {subsection}{\numberline {3.4}State Machine Design}{10}{subsection.3.4}%
+\contentsline {subsubsection}{\numberline {3.4.1}Automatic Mode State Machine}{11}{subsubsection.3.4.1}%
+\contentsline {subsubsection}{\numberline {3.4.2}Manual Mode State Machine}{11}{subsubsection.3.4.2}%
+\contentsline {subsubsection}{\numberline {3.4.3}Timing Adjustment Mode State Machine}{11}{subsubsection.3.4.3}%
+\contentsline {subsection}{\numberline {3.5}State Machine Implementation}{12}{subsection.3.5}%
+\contentsline {section}{\numberline {4}Conclusion}{12}{section.4}%
+\contentsline {subsection}{\numberline {4.1}Results}{13}{subsection.4.1}%
+\contentsline {subsection}{\numberline {4.2}Limitations and Future Work}{13}{subsection.4.2}%
+\contentsline {subsection}{\numberline {4.3}Task Assignment and Contributions}{13}{subsection.4.3}%
+\contentsline {section}{\numberline {5}Source Code Usage Guide}{13}{section.5}%
+\contentsline {subsection}{\numberline {5.1}Folder Structure}{13}{subsection.5.1}%
+\contentsline {subsection}{\numberline {5.2}Building and Flashing}{14}{subsection.5.2}%
+\contentsline {subsection}{\numberline {5.3}Operating Instructions}{14}{subsection.5.3}%
+\contentsline {section}{References}{14}{subsection.5.3}%

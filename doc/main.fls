@@ -550,6 +550,13 @@ INPUT C:\Users\Luan\AppData\Local\Programs\MiKTeX\fonts\tfm\adobe\times\ptmri8r.
 INPUT C:\Users\Luan\AppData\Local\Programs\MiKTeX\fonts\enc\dvips\base\8r.enc
 INPUT C:\Users\Luan\AppData\Local\Programs\MiKTeX\fonts\vf\adobe\times\zptmcm7t.vf
 INPUT C:\Users\Luan\AppData\Local\Programs\MiKTeX\fonts\vf\adobe\times\ptmr8c.vf
+INPUT .\graphic\FSM_Full_System.png
+INPUT .\graphic\FSM_Full_System.png
+INPUT .\graphic\FSM_Full_System.png
+INPUT .\graphic\FSM_Full_System.png
+INPUT .\graphic\FSM_Full_System.png
+INPUT .\graphic\FSM_Full_System.png
+INPUT .\graphic\FSM_Full_System.png
 INPUT C:\Users\Luan\AppData\Local\Programs\MiKTeX\fonts\tfm\vntex\urwvn\utmr8v.tfm
 INPUT C:\Users\Luan\AppData\Local\Programs\MiKTeX\fonts\tfm\vntex\urwvn\utmb8v.tfm
 INPUT .\chapter\3_implementation.tex
@@ -568,6 +575,9 @@ INPUT .\chapter\5_usage_guide.tex
 INPUT .\chapter\5_usage_guide.tex
 INPUT .\chapter\5_usage_guide.tex
 INPUT chapter\5_usage_guide.tex
+INPUT .\main.bbl
+INPUT .\main.bbl
+INPUT main.bbl
 INPUT main.aux
 INPUT .\main.out
 INPUT .\main.out

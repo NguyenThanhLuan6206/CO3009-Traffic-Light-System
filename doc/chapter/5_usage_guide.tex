@@ -3,21 +3,26 @@
 \subsection{Folder Structure}
 
 \begin{codebox}
-<repo-name>/
-├── Core/
-│   ├── Inc/   global.h, software_timer.h, button.h, scheduler.h,
-│   │          fsm_automatic.h, fsm_manual.h, fsm_tuning.h, ...
-│   └── Src/   global.c, software_timer.c, button.c, scheduler.c,
-│              fsm_automatic.c, fsm_manual.c, fsm_tuning.c, ...
-├── <project-name>.ioc
+CO3009-Traffic-Light-System/
+├── Traffic_light/
+│   ├── Core/
+│   │   ├── Inc/     main.h, global.h, scheduler.h, software_timer.h,
+│   │   │            button.h, traffic_light.h, lcd.h, dht20.h, fsm.h, ...
+│   │   └── Src/     main.c, scheduler.c, software_timer.c, button.c,
+│   │                traffic_light.c, lcd.c, dht20.c, fsm.c, ...
+│   ├── Drivers/     CMSIS/, STM32F1xx_HAL_Driver/
+│   ├── Startup/     startup_stm32f103rbtx.s
+│   ├── Traffic_light.ioc
+│   └── Traffic_light_SCH.pdsprj
+├── doc/             main.tex, chapter/, graphic/, ref/, ...
+├── drawio/          FSM.drawio, FULL_SYS.drawio.xml, ...
+├── COMMIT_RULE.md
 └── README.md
 \end{codebox}
 
-\guide{Update this to match the actual structure of the group's repo.}
-
 \subsection{Building and Flashing}
 \begin{enumerate}
-    \item Clone the source code: \texttt{git clone} \linktext{https://github.com/<account>/<repo-name>.git}
+    \item Clone the source code: \texttt{git clone} \linktext{https://github.com/NguyenThanhLuan6206/CO3009-Traffic-Light-System}
     \item Open STM32CubeIDE $\rightarrow$ File $\rightarrow$ Open Projects from File System $\rightarrow$ select the project folder.
     \item Check the configuration: board NUCLEO-F103RB, SYS $\rightarrow$ Debug: Serial Wire.
     \item Build (Ctrl + B) and flash the program to the board (Run).

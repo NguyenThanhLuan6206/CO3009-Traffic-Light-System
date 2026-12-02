@@ -1,4 +1,4 @@
-This is pdfTeX, Version 3.141592653-2.6-1.40.29 (MiKTeX 26.5) (preloaded format=pdflatex 2026.11.15)  1 DEC 2026 11:47
+This is pdfTeX, Version 3.141592653-2.6-1.40.29 (MiKTeX 26.5) (preloaded format=pdflatex 2026.11.15)  2 DEC 2026 14:25
 entering extended mode
  restricted \write18 enabled.
  file:line:error style messages enabled.
@@ -1402,36 +1402,437 @@ File: ts1ptm.fd 2001/06/04 font definitions for TS1/ptm.
 \openout6 = `main.toc'.
 
  [3] (chapter/1_introduction.tex
-Underfull \hbox (badness 10000) in paragraph at lines 35--35
-[]|\T5/ptm/m/n/10.95 Timing ad-just-ment
- []
-
-) (chapter/2_design.tex [4
-
-]
-LaTeX Font Info:    Trying to load font information for T5+cmtt on input line 7.
+LaTeX Font Info:    Trying to load font information for T5+cmtt on input line 8.
  (C:\Users\Luan\AppData\Local\Programs\MiKTeX\tex/latex/vntex\t5cmtt.fd
 File: t5cmtt.fd 1999/05/25 v2.5h Standard LaTeX font definitions
 )
+Underfull \hbox (badness 10000) in paragraph at lines 50--50
+[]|\T5/ptm/m/n/10.95 Executes the stan-dard 4-phase in-ter-
+ []
+
+
+Underfull \hbox (badness 10000) in paragraph at lines 50--50
+\T5/ptm/m/n/10.95 sec-tion cy-cle (\T5/cmtt/m/n/10.95 AUTO_RED1_GREEN2 $\OMS/ztmcm/m/n/10.95 !$
+ []
+
+
+Underfull \hbox (badness 10000) in paragraph at lines 50--50
+[]|\T5/ptm/m/n/10.95 Entered au-to-mat-i-cally
+ []
+
+
+Underfull \hbox (badness 10000) in paragraph at lines 50--50
+\T5/ptm/m/n/10.95 from \T5/cmtt/m/n/10.95 SYSTEM_INIT
+ []
+
+
+Underfull \hbox (badness 10000) in paragraph at lines 50--50
+\T5/ptm/m/n/10.95 af-ter power-on/reset.
+ []
+
+
+Underfull \hbox (badness 6510) in paragraph at lines 50--50
+\T5/ptm/m/n/10.95 Press \T5/ptm/b/n/10.95 BTN_1 (D7) \T5/ptm/m/n/10.95 to
+ []
+
+
+Underfull \hbox (badness 1072) in paragraph at lines 50--50
+\T5/ptm/m/n/10.95 switch to Man-ual mode
+ []
+
+
+Underfull \hbox (badness 1796) in paragraph at lines 50--50
+[]|\T5/ptm/m/n/10.95 Allows an op-er-a-tor to hold and man-u-ally
+ []
+
+
+Underfull \hbox (badness 4752) in paragraph at lines 50--50
+\T5/ptm/m/n/10.95 cy-cle through the four safe traf-fic light
+ []
+
+
+Underfull \hbox (badness 10000) in paragraph at lines 50--50
+[]|\T5/ptm/b/n/10.95 BTN_2 (D8)\T5/ptm/m/n/10.95 : step
+ []
+
+
+Underfull \hbox (badness 5359) in paragraph at lines 50--50
+\T5/ptm/m/n/10.95 to the next phase (or
+ []
+
+
+Underfull \hbox (badness 10000) in paragraph at lines 50--50
+\T5/ptm/m/n/10.95 exit \T5/cmtt/m/n/10.95 MAN_ALL_RED \T5/ptm/m/n/10.95 to
+ []
+
+
+Underfull \hbox (badness 10000) in paragraph at lines 50--50
+\T5/ptm/b/n/10.95 BTN_3 (D9)\T5/ptm/m/n/10.95 : en-ter
+ []
+
+
+Underfull \hbox (badness 1259) in paragraph at lines 50--50
+\T5/ptm/b/n/10.95 BTN_1 (D7)\T5/ptm/m/n/10.95 : switch to
+ []
+
+
+Underfull \hbox (badness 10000) in paragraph at lines 50--50
+[]|\T5/ptm/m/n/10.95 Timing ad-just-ment
+ []
+
+
+Underfull \hbox (badness 1158) in paragraph at lines 50--50
+\T5/ptm/m/n/10.95 roads. Au-to-mat-i-cally bal-ances unedited du-
+ []
+
+
+Underfull \hbox (badness 1675) in paragraph at lines 50--50
+\T5/ptm/m/n/10.95 ra-tions (\T5/cmtt/m/n/10.95 TUN_AUTO_BALANCE\T5/ptm/m/n/10.95 ) and val-i-dates
+ []
+
+
+Underfull \hbox (badness 5050) in paragraph at lines 50--50
+[]|\T5/ptm/b/n/10.95 BTN_2 (D8)\T5/ptm/m/n/10.95 : click or
+ []
+
+
+Underfull \hbox (badness 1308) in paragraph at lines 50--50
+\T5/ptm/m/n/10.95 hold ($\OMS/ztmcm/m/n/10.95 ^^U \OT1/ztmcm/m/n/10.95 0\OML/ztmcm/m/it/10.95 :\OT1/ztmcm/m/n/10.95 5$\T5/ptm/m/n/10.95 s) to in-cre-
+ []
+
+
+Underfull \hbox (badness 5050) in paragraph at lines 50--50
+\T5/ptm/b/n/10.95 BTN_3 (D9)\T5/ptm/m/n/10.95 : click or
+ []
+
+
+Underfull \hbox (badness 1852) in paragraph at lines 50--50
+[]|\T5/ptm/m/n/10.95 Temperature and hu-
+ []
+
+
+Underfull \hbox (badness 1062) in paragraph at lines 50--50
+[]|\T5/ptm/m/n/10.95 Periodically polls the DHT20 sen-sor ev-ery
+ []
+
+
+Underfull \hbox (badness 10000) in paragraph at lines 50--50
+\T5/ptm/m/n/10.95 back-ground; dis-played
+ []
+
+
+Underfull \hbox (badness 10000) in paragraph at lines 50--50
+\T5/ptm/m/n/10.95 con-tin-u-ously on LCD
+ []
+
+
+Underfull \hbox (badness 7186) in paragraph at lines 50--50
+[]|\T5/ptm/m/n/10.95 Global sys-tem re-set
+ []
+
+
+Underfull \hbox (badness 10000) in paragraph at lines 50--50
+[]|\T5/ptm/m/n/10.95 Immediately forces both roads to Red
+ []
+
+
+Underfull \hbox (badness 4954) in paragraph at lines 50--50
+\T5/ptm/m/n/10.95 (\T5/cmtt/m/n/10.95 SYSTEM_INIT\T5/ptm/m/n/10.95 ), re-stores de-fault du-ra-tions
+ []
+
+
+Underfull \hbox (badness 5504) in paragraph at lines 50--50
+\T5/ptm/m/n/10.95 (5s/3s/2s), and dis-plays \T5/cmtt/m/n/10.95 SYSTEM RESET \T5/ptm/m/n/10.95 /
+ []
+
+
+Underfull \hbox (badness 3646) in paragraph at lines 50--50
+\T5/cmtt/m/n/10.95 R1:RED | R2:RED \T5/ptm/m/n/10.95 while held. Safely re-
+ []
+
+
+Underfull \hbox (badness 10000) in paragraph at lines 50--50
+\T5/ptm/b/n/10.95 USER but-ton (PC13)
+ []
+
+
+Underfull \hbox (badness 10000) in paragraph at lines 50--50
+[]|\T5/ptm/m/n/10.95 Scheduler heart-beat
+ []
+
+
+Underfull \hbox (badness 2020) in paragraph at lines 50--50
+\T5/ptm/m/n/10.95 & one-shot in-di-ca-tor
+ []
+
+
+Underfull \hbox (badness 4144) in paragraph at lines 50--50
+\T5/ptm/m/n/10.95 a live sched-uler heart-beat and turns off
+ []
+
+
+Underfull \hbox (badness 10000) in paragraph at lines 50--50
+[]|\T5/ptm/m/n/10.95 Runs au-to-mat-i-cally at
+ []
+
+
+Underfull \hbox (badness 10000) in paragraph at lines 50--50
+\T5/ptm/m/n/10.95 startup via the $\OML/ztmcm/m/it/10.95 O\OT1/ztmcm/m/n/10.95 (1)$
+ []
+
+[4
+
+{C:/Users/Luan/AppData/Local/Programs/MiKTeX/fonts/enc/dvips/base/8r.enc}]
+Overfull \vbox (31.62466pt too high) has occurred while \output is active []
+
+ [5]
+<graphic/SYS_BLOCK_DIAGRAM.drawio.png, id=227, 1167.36125pt x 759.83875pt>
+File: graphic/SYS_BLOCK_DIAGRAM.drawio.png Graphic file (type png)
+<use graphic/SYS_BLOCK_DIAGRAM.drawio.png>
+Package pdftex.def Info: graphic/SYS_BLOCK_DIAGRAM.drawio.png  used on input line 64.
+(pdftex.def)             Requested size: 411.14528pt x 267.6171pt.
+) (chapter/2_design.tex
 LaTeX Font Info:    Font shape `T5/cmtt/bx/n' in size <10.95> not available
 (Font)              Font shape `T5/cmtt/m/n' tried instead on input line 7.
- [5{C:/Users/Luan/AppData/Local/Programs/MiKTeX/fonts/enc/dvips/base/8r.enc}] [6]
-<graphic/FSM_Full_System.png, id=234, 820.06375pt x 162.6075pt>
+ [6 <./graphic/SYS_BLOCK_DIAGRAM.drawio.png>] [7] [8]
+<graphic/FSM_Full_System.png, id=248, 820.06375pt x 162.6075pt>
 File: graphic/FSM_Full_System.png Graphic file (type png)
 <use graphic/FSM_Full_System.png>
 Package pdftex.def Info: graphic/FSM_Full_System.png  used on input line 62.
 (pdftex.def)             Requested size: 459.51054pt x 91.11664pt.
- [7 <./graphic/FSM_Full_System.png>] [8] [9]) (chapter/3_implementation.tex [10]
+ [9 <./graphic/FSM_Full_System.png>] [10] [11]) (chapter/3_implementation.tex
+Underfull \hbox (badness 10000) in paragraph at lines 31--31
+[]|\T5/cmtt/m/n/10.95 USER_BUTTON \T5/ptm/m/n/10.95 (Global
+ []
 
-Package mdframed Warning: You got a bad break
-(mdframed)                because the last box will be empty
-(mdframed)                you have to change it manually
-(mdframed)                by changing the text, the space
-(mdframed)                or something else on input line 73.
 
-[11] [12] [13] [14]
-Package mdframed Info: Not enough space on this page on input line 224.
-) (chapter/4_conclusion.tex [15] [16]) (chapter/5_usage_guide.tex [17]) (main.bbl) [18] (main.aux)
+Underfull \hbox (badness 10000) in paragraph at lines 31--31
+[]|\T5/ptm/m/n/10.95 I2C1 (AF OD,
+ []
+
+
+Underfull \hbox (badness 10000) in paragraph at lines 31--31
+[]|\T5/ptm/m/n/10.95 DHT20: \T5/cmtt/m/n/10.95 0x38\T5/ptm/m/n/10.95 ; LCD:
+ []
+
+[12] [13] [14]
+Underfull \hbox (badness 1565) in paragraph at lines 159--159
+\T5/ptm/m/n/10.95 a-tive time-line, in-serts the new task, sets \T5/cmtt/m/n/10.95 RunMe = 1 \T5/ptm/m/n/10.95 if
+ []
+
+
+Underfull \hbox (badness 1189) in paragraph at lines 159--159
+\T5/cmtt/m/n/10.95 + 1].Delay \T5/ptm/m/n/10.95 so sub-se-quent dead-lines re-main un-changed.
+ []
+
+
+Underfull \hbox (badness 2556) in paragraph at lines 159--159
+[]|\T5/ptm/m/n/10.95 Called in-side the 10ms \T5/cmtt/m/n/10.95 TIM2 \T5/ptm/m/n/10.95 in-ter-rupt. If \T5/cmtt/m/n/10.95 SCH_count
+ []
+
+
+Underfull \hbox (badness 1394) in paragraph at lines 159--159
+\T5/cmtt/m/n/10.95 > 0\T5/ptm/m/n/10.95 , decre-ments only \T5/cmtt/m/n/10.95 SCH_tasks_G[0].Delay \T5/ptm/m/n/10.95 and sets
+ []
+
+[15] [16]
+Underfull \hbox (badness 7522) in paragraph at lines 251--251
+[]|\T5/ptm/m/n/10.95 Updates non-blocking soft-ware timer
+ []
+
+
+Underfull \hbox (badness 2237) in paragraph at lines 251--251
+[]|\T5/ptm/m/n/10.95 Runs the ac-tive mode FSM, pe-ri-odic
+ []
+
+
+Overfull \hbox (21.33632pt too wide) in paragraph at lines 251--251
+[]|\T5/cmtt/m/n/10.95 startup_led2_oneshot_task| 
+ []
+
+[17]
+Underfull \hbox (badness 10000) in paragraph at lines 304--304
+[]|\T5/cmtt/m/n/10.95 software_timer.h /
+ []
+
+
+Underfull \hbox (badness 10000) in paragraph at lines 304--304
+[]|\T5/cmtt/m/n/10.95 button_init()\T5/ptm/m/n/10.95 , \T5/cmtt/m/n/10.95 button_read()\T5/ptm/m/n/10.95 ,
+ []
+
+
+Underfull \hbox (badness 10000) in paragraph at lines 304--304
+\T5/cmtt/m/n/10.95 isButtonPressed(idx)\T5/ptm/m/n/10.95 ,
+ []
+
+
+Underfull \hbox (badness 10000) in paragraph at lines 304--304
+\T5/cmtt/m/n/10.95 isButtonLongPressed(idx)\T5/ptm/m/n/10.95 ,
+ []
+
+
+Underfull \hbox (badness 10000) in paragraph at lines 304--304
+[]|\T5/cmtt/m/n/10.95 traffic_light_init()\T5/ptm/m/n/10.95 , \T5/cmtt/m/n/10.95 traffic_set(road,
+ []
+
+
+Underfull \hbox (badness 10000) in paragraph at lines 304--304
+[]|\T5/cmtt/m/n/10.95 dht20_init()\T5/ptm/m/n/10.95 , \T5/cmtt/m/n/10.95 dht20_read()\T5/ptm/m/n/10.95 ,
+ []
+
+
+Underfull \hbox (badness 10000) in paragraph at lines 304--304
+\T5/cmtt/m/n/10.95 dht20_get_temperature()\T5/ptm/m/n/10.95 ,
+ []
+
+
+Underfull \hbox (badness 10000) in paragraph at lines 304--304
+[]|\T5/cmtt/m/n/10.95 lcd_init()\T5/ptm/m/n/10.95 , \T5/cmtt/m/n/10.95 lcd_clear()\T5/ptm/m/n/10.95 ,
+ []
+
+
+Underfull \hbox (badness 10000) in paragraph at lines 304--304
+\T5/cmtt/m/n/10.95 lcd_set_cursor(row, col)\T5/ptm/m/n/10.95 ,
+ []
+
+
+Underfull \hbox (badness 10000) in paragraph at lines 304--304
+\T5/cmtt/m/n/10.95 lcd_print_string(str)\T5/ptm/m/n/10.95 ,
+ []
+
+[18]
+<graphic/FSM_Automatic_Mode.png, id=433, 1029.8475pt x 316.18124pt>
+File: graphic/FSM_Automatic_Mode.png Graphic file (type png)
+<use graphic/FSM_Automatic_Mode.png>
+Package pdftex.def Info: graphic/FSM_Automatic_Mode.png  used on input line 313.
+(pdftex.def)             Requested size: 411.14528pt x 126.2242pt.
+
+Underfull \hbox (badness 10000) in paragraph at lines 336--336
+[]|\T5/ptm/m/n/10.95 Unconditional: load
+ []
+
+
+Underfull \hbox (badness 10000) in paragraph at lines 336--336
+\T5/cmtt/m/n/10.95 count_road1 =
+ []
+
+
+Underfull \hbox (badness 10000) in paragraph at lines 336--336
+\T5/cmtt/m/n/10.95 time_red\T5/ptm/m/n/10.95 , \T5/cmtt/m/n/10.95 count_road2
+ []
+
+
+Underfull \hbox (badness 10000) in paragraph at lines 336--336
+\T5/cmtt/m/n/10.95 = time_green\T5/ptm/m/n/10.95 , start
+ []
+
+
+Underfull \hbox (badness 10000) in paragraph at lines 336--336
+[]|\T5/cmtt/m/n/10.95 count_road2 == 0\T5/ptm/m/n/10.95 :
+ []
+
+
+Underfull \hbox (badness 10000) in paragraph at lines 336--336
+\T5/ptm/m/n/10.95 load \T5/cmtt/m/n/10.95 count_road2 =
+ []
+
+
+Underfull \hbox (badness 10000) in paragraph at lines 336--336
+[]|\T5/cmtt/m/n/10.95 count_road2 == 0\T5/ptm/m/n/10.95 :
+ []
+
+
+Underfull \hbox (badness 10000) in paragraph at lines 336--336
+\T5/ptm/m/n/10.95 load \T5/cmtt/m/n/10.95 count_road1
+ []
+
+
+Underfull \hbox (badness 10000) in paragraph at lines 336--336
+\T5/cmtt/m/n/10.95 = time_green\T5/ptm/m/n/10.95 ,
+ []
+
+
+Underfull \hbox (badness 10000) in paragraph at lines 336--336
+\T5/cmtt/m/n/10.95 count_road2 =
+ []
+
+
+Underfull \hbox (badness 10000) in paragraph at lines 336--336
+[]|\T5/cmtt/m/n/10.95 count_road1 == 0\T5/ptm/m/n/10.95 :
+ []
+
+
+Underfull \hbox (badness 10000) in paragraph at lines 336--336
+\T5/ptm/m/n/10.95 load \T5/cmtt/m/n/10.95 count_road1 =
+ []
+
+
+Underfull \hbox (badness 10000) in paragraph at lines 336--336
+[]|\T5/cmtt/m/n/10.95 count_road1 == 0\T5/ptm/m/n/10.95 :
+ []
+
+
+Underfull \hbox (badness 10000) in paragraph at lines 336--336
+\T5/ptm/m/n/10.95 reload \T5/cmtt/m/n/10.95 count_road1 =
+ []
+
+
+Underfull \hbox (badness 10000) in paragraph at lines 336--336
+\T5/cmtt/m/n/10.95 time_red\T5/ptm/m/n/10.95 , \T5/cmtt/m/n/10.95 count_road2
+ []
+
+[19 <./graphic/FSM_Automatic_Mode.png>]
+<graphic/FSM_Manual_Mode.png, id=444, 1111.15125pt x 448.67625pt>
+File: graphic/FSM_Manual_Mode.png Graphic file (type png)
+<use graphic/FSM_Manual_Mode.png>
+Package pdftex.def Info: graphic/FSM_Manual_Mode.png  used on input line 343.
+(pdftex.def)             Requested size: 411.14528pt x 166.0213pt.
+ [20]
+Underfull \hbox (badness 3281) in paragraph at lines 366--366
+[]|\T5/ptm/m/n/10.95 Unconditional: clear stale
+ []
+
+<graphic/FSM_Tuning_Mode.png, id=451, 1186.4325pt x 464.73625pt>
+File: graphic/FSM_Tuning_Mode.png Graphic file (type png)
+<use graphic/FSM_Tuning_Mode.png>
+Package pdftex.def Info: graphic/FSM_Tuning_Mode.png  used on input line 373.
+(pdftex.def)             Requested size: 435.32422pt x 170.51727pt.
+[21 <./graphic/FSM_Manual_Mode.png>]
+Underfull \hbox (badness 10000) in paragraph at lines 396--396
+[]|\T5/ptm/m/n/10.95 Unconditional: copy \T5/cmtt/m/n/10.95 time_* \T5/ptm/m/n/10.95 to
+ []
+
+
+Underfull \hbox (badness 10000) in paragraph at lines 396--396
+[]|\T5/ptm/m/n/10.95 Red blink
+ []
+
+
+Underfull \hbox (badness 10000) in paragraph at lines 396--396
+[]|\T5/cmtt/m/n/10.95 BTN_2\T5/ptm/m/n/10.95 /\T5/cmtt/m/n/10.95 BTN_3\T5/ptm/m/n/10.95 : ad-just \T5/cmtt/m/n/10.95 temp_val
+ []
+
+
+Underfull \hbox (badness 10000) in paragraph at lines 396--396
+[]|\T5/ptm/m/n/10.95 Amber blink
+ []
+
+
+Underfull \hbox (badness 10000) in paragraph at lines 396--396
+[]|\T5/ptm/m/n/10.95 Green blink
+ []
+
+
+Underfull \hbox (badness 10000) in paragraph at lines 396--396
+[]|\T5/cmtt/m/n/10.95 BTN_2\T5/ptm/m/n/10.95 /\T5/cmtt/m/n/10.95 BTN_3\T5/ptm/m/n/10.95 : ad-just \T5/cmtt/m/n/10.95 temp_val
+ []
+
+
+Underfull \hbox (badness 7256) in paragraph at lines 396--396
+\T5/ptm/m/n/10.95 Invalid: keep old \T5/cmtt/m/n/10.95 time_*\T5/ptm/m/n/10.95 , show
+ []
+
+[22 <./graphic/FSM_Tuning_Mode.png>] [23]) (chapter/4_conclusion.tex [24] [25] [26]) (chapter/5_usage_guide.tex) (main.bbl [27]) [28] (main.aux)
  ***********
 LaTeX2e <2026-11-01>
 L3 programming layer <2026-09-09>
@@ -1440,17 +1841,17 @@ Package rerunfilecheck Info: File `main.out' has not changed.
 (rerunfilecheck)             Checksum: A9B1944C2A1890683944114709EB9F2E;6883.
  ) 
 Here is how much of TeX's memory you used:
- 33282 strings out of 467310
- 617692 string characters out of 5403299
- 1245006 words of memory out of 5000000
- 61976 multiletter control sequences out of 15000+600000
- 680551 words of font info for 94 fonts, out of 8000000 for 9000
+ 33534 strings out of 467310
+ 622042 string characters out of 5403299
+ 1672006 words of memory out of 5000000
+ 62033 multiletter control sequences out of 15000+600000
+ 686113 words of font info for 108 fonts, out of 8000000 for 9000
  1141 hyphenation exceptions out of 8191
- 107i,13n,108p,2334b,1406s stack positions out of 10000i,1000n,20000p,200000b,200000s
+ 107i,15n,108p,2334b,1518s stack positions out of 10000i,1000n,20000p,200000b,200000s
 <C:/Users/Luan/AppData/Local/Programs/MiKTeX/fonts/type1/public/amsfonts/cm/cmmi10.pfb><C:/Users/Luan/AppData/Local/Programs/MiKTeX/fonts/type1/public/amsfonts/cm/cmr10.pfb><C:/Users/Luan/AppData/Local/Programs/MiKTeX/fonts/type1/public/amsfonts/cm/cmsy10.pfb><C:/Users/Luan/AppData/Local/Programs/MiKTeX/fonts/type1/vntex/urwvn/utmb8v.pfb><C:/Users/Luan/AppData/Local/Programs/MiKTeX/fonts/type1/urw/times/utmr8a.pfb><C:/Users/Luan/AppData/Local/Programs/MiKTeX/fonts/type1/vntex/urwvn/utmr8v.pfb><C:/Users/Luan/AppData/Local/Programs/MiKTeX/fonts/type1/urw/times/utmri8a.pfb><C:/Users/Luan/AppData/Local/Programs/MiKTeX/fonts/type1/vntex/urwvn/utmri8v.pfb><C:/Users/Luan/AppData/Local/Programs/MiKTeX/fonts/type1/vntex/vnr/vntt10.pfb>
-Output written on main.pdf (18 pages, 222340 bytes).
+Output written on main.pdf (28 pages, 387609 bytes).
 PDF statistics:
- 433 PDF objects out of 1000 (max. 8388607)
- 140 named destinations out of 1000 (max. 500000)
- 314 words of extra memory for PDF output out of 10000 (max. 10000000)
+ 707 PDF objects out of 1000 (max. 8388607)
+ 330 named destinations out of 1000 (max. 500000)
+ 334 words of extra memory for PDF output out of 10000 (max. 10000000)
 

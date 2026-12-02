@@ -1,67 +1,53 @@
 \section{Project Introduction}
 
 \subsection{Overview}
-Managing traffic flow safely and efficiently at a two-road intersection requires precise timing control, deterministic phase transitions, and flexible manual intervention under abnormal traffic conditions. This project implements a two-road traffic light control system for the Microprocessors -- Microcontrollers (CO3009) course on the \textbf{XNUCLEO-F103RB} development board (STM32F103RB microcontroller).
+This project implements a two-road intersection traffic light control system for the Microprocessors -- Microcontrollers course on the XNUCLEO-F103RB board. The hardware system integrates two 2-bit traffic light modules (North--South on D3--D4 and West--East on D5--D6), two external button modules (D7--D10) alongside the on-board \texttt{USER} button for global reset, a DHT20 temperature and humidity sensor, a 16x2 I2C LCD on \texttt{I2C1}, and two on-board status LEDs (\texttt{PA5}, \texttt{PC9}).
 
-The complete hardware system integrates the following peripherals with the XNUCLEO-F103RB board:
-\begin{itemize}
-    \item \textbf{Two traffic light modules:} Road~1 (North--South, pins D3--D4) and Road~2 (West--East, pins D5--D6), each driven by a 2-bit digital encoding scheme (\texttt{00}: Off, \texttt{01}: Amber, \texttt{10}: Green, \texttt{11}: Red).
-    \item \textbf{Two button modules and on-board USER button:} Four external active-low push buttons (D7--D10, denoted \texttt{BTN\_1}--\texttt{BTN\_4}) for mode switching and configuration, alongside the on-board \texttt{USER} button (\texttt{PC13}) for global system reset.
-    \item \textbf{One DHT20 temperature and humidity sensor:} Connected via the \texttt{I2C1} bus (7-bit address \texttt{0x38}) for periodic environmental monitoring.
-    \item \textbf{One 16$\times$2 I2C LCD:} Connected via the \texttt{I2C1} bus with automatic I2C address detection (supporting both Grove \texttt{0x3E} and PCF8574 \texttt{0x27}/\texttt{0x3F} controllers) to display countdown timers, operating modes, tuning parameters, and sensor readings.
-    \item \textbf{Two on-board LEDs:} \texttt{USER\_LED1} (\texttt{PA5}) and \texttt{USER\_LED2} (\texttt{PC9}) used to indicate scheduler heartbeat and verify one-shot task execution.
-\end{itemize}
-
-The main objectives of the project are to design and implement a cooperative, time-triggered $O(1)$ scheduler supporting both periodic and one-shot tasks; construct modular, hardware-independent finite state machines (FSMs) for three operating modes (Automatic, Manual, and Timing Adjustment); enforce strict intersection safety constraints ($T_{\text{Red}} = T_{\text{Green}} + T_{\text{Amber}}$, preventing simultaneous Green lights); and integrate real-time I2C sensor acquisition with LCD visualization.
+The primary objectives are to design a cooperative, time-triggered O(1) scheduler supporting periodic and one-shot tasks; implement hardware-independent finite state machines for Automatic, Manual, and Timing Adjustment modes; enforce intersection safety constraints (Red = Green + Amber, preventing simultaneous Green lights); and display live countdown timers alongside environmental readings on the LCD.
 
 \begin{figure}[H]
     \centering
-    \figureplaceholder{[Insert a photo of the group's complete hardware system]}
-    % \includegraphics[width=0.8\textwidth]{graphic/hardware_system.png}
-    \caption{Complete hardware system}
-    \label{fig:complete_hardware_system}
+    \includegraphics[width=0.7\textwidth]{graphic/Hardware.png}
+    \caption{System block diagram}
+    \label{fig:system_block_diagram}
 \end{figure}
 
 \subsection{System Functions}
-Table~\ref{tab:system_functions} summarizes the core operating modes, environmental monitoring capabilities, and extended features implemented in the system.
+The table below summarizes the core operating modes, environmental monitoring capabilities, and extended features implemented in the system.
 
-\begin{table}[H]
-    \centering
-    \renewcommand{\arraystretch}{1.25}
-    \caption{Summary of system functions}
-    \label{tab:system_functions}
-    \begin{tabularx}{\textwidth}{|c|p{3.5cm}|X|p{4.0cm}|}
-        \hline
-        \rowcolor{tableheader}
-        \textbf{No.} & \textbf{Function} & \textbf{Description} & \textbf{Operation / Buttons} \\
-        \hline
-        1 & Automatic mode & Executes the standard 4-phase intersection cycle (\texttt{AUTO\_RED1\_GREEN2} $\rightarrow$ \texttt{AUTO\_RED1\_AMBER2} $\rightarrow$ \texttt{AUTO\_GREEN1\_RED2} $\rightarrow$ \texttt{AUTO\_AMBER1\_RED2}) with default durations of Red = 5s, Green = 3s, and Amber = 2s. Displays live countdown timers (\texttt{R1:XXs | R2:XXs}) on LCD row~0. & Entered automatically from \texttt{SYSTEM\_INIT} after power-on/reset. Press \textbf{BTN\_1 (D7)} to switch to Manual mode (\texttt{MAN\_INIT}). \\
-        \hline
-        2 & Manual mode & Allows an operator to hold and manually cycle through the four safe traffic light phases, or activate an emergency All-Red state (\texttt{MAN\_ALL\_RED}). Displays \texttt{MODE: MANUAL} on LCD row~0 and the active road states on row~1. & \textbf{BTN\_2 (D8)}: step to the next phase (or exit \texttt{MAN\_ALL\_RED} to \texttt{MAN\_RED1\_GREEN2}). \newline \textbf{BTN\_3 (D9)}: enter \texttt{MAN\_ALL\_RED}. \newline \textbf{BTN\_1 (D7)}: switch to Timing adjustment mode (\texttt{TUN\_INIT}). \\
-        \hline
-        3 & Timing adjustment mode (Tuning) & Sequentially adjusts Red (1--99s), Green (1--99s), and Amber (1--9s) durations while blinking the active light color at 2\,Hz on both roads. Automatically balances unedited durations (\texttt{TUN\_AUTO\_BALANCE}) and validates $T_{\text{Red}} = T_{\text{Green}} + T_{\text{Amber}}$ (\texttt{TUN\_VALIDATE}), displaying \texttt{VALID} or \texttt{INVALID} (\texttt{TUN\_ERROR}) before returning to \texttt{AUTO\_INIT}. & \textbf{BTN\_2 (D8)}: click or hold ($\ge 0.5$\,s) to increment (\texttt{+1}). \newline \textbf{BTN\_3 (D9)}: click or hold to decrement (\texttt{-1}). \newline \textbf{BTN\_4 (D10)}: save current value and advance. \newline \textbf{BTN\_1 (D7)}: skip saving and advance to the next stage. \\
-        \hline
-        4 & Temperature and humidity display & Periodically polls the DHT20 sensor every 1\,second via Software Timer~1. Displays integer temperature and humidity on LCD row~1 in the format \texttt{T:XXC | H:XX\%} during Automatic mode, while continuing background polling in other modes. & Runs automatically in the background; displayed continuously on LCD row~1 in Automatic mode. \\
-        \hline
-        5 & Global system reset (Extended) & Immediately forces both roads to Red (\texttt{SYSTEM\_INIT}), restores default durations (5s/3s/2s), and displays \texttt{SYSTEM RESET} / \texttt{R1:RED | R2:RED} while held. Safely resumes Automatic mode upon release. & Press or hold the on-board \textbf{USER button (PC13)} from any mode. \\
-        \hline
-        6 & Scheduler heartbeat \& one-shot indicator (Extended) & Toggles \texttt{USER\_LED1} (\texttt{PA5}) every 500\,ms as a live scheduler heartbeat and turns off \texttt{USER\_LED2} (\texttt{PC9}) exactly 2\,s after boot to demonstrate one-shot task (\texttt{Period = 0}) execution. & Runs automatically at startup via the $O(1)$ scheduler. \\
-        \hline
-    \end{tabularx}
-\end{table}
+\vspace{6pt}
 \noindent
+\begin{tabularx}{\textwidth}{|c|>{\raggedright\arraybackslash}p{3.1cm}|>{\raggedright\arraybackslash}X|>{\raggedright\arraybackslash}p{4.3cm}|}
+    \hline
+    \rowcolor{tableheader}
+    \textbf{No.} & \textbf{Function} & \textbf{Description} & \textbf{Operation / Buttons} \\
+    \hline
+    1 & Automatic mode & Executes the standard 4-phase intersection cycle (\texttt{AUTO\_RED1\_GREEN2 -> AUTO\_RED1\_AMBER2 -> AUTO\_GREEN1\_RED2 -> AUTO\_AMBER1\_RED2}) with default durations of Red = 5 s, Green = 3 s, and Amber = 2 s. Displays live countdown timers on LCD row 0. & Entered automatically from \texttt{SYSTEM\_INIT} after power-on/reset. Press BTN\_1 to switch to Manual mode. \\
+    \hline
+    2 & Manual mode & Allows an operator to hold and manually cycle through the four safe traffic light phases, or activate an emergency All-Red state. Displays \texttt{MODE: MANUAL} on LCD row 0 and the active road states on row 1. & BTN\_2: step to the next phase. \newline BTN\_3: enter \texttt{MAN\_ALL\_RED}. \newline BTN\_1: switch to Timing adjustment mode. \\
+    \hline
+    3 & Timing adjustment mode  & Sequentially adjusts Red, Green, and Amber durations while blinking the active light color at 2 Hz on both roads. Automatically balances unedited durations and validates Red = Green + Amber, displaying \texttt{VALID} or \texttt{INVALID} before returning to \texttt{AUTO\_INIT}. & BTN\_2: click or hold to increment (+1). \newline BTN\_3: click or hold to decrement (-1). \newline BTN\_4: save current value and advance. \newline BTN\_1: skip saving and advance to the next stage. \\
+    \hline
+    4 & Temperature and humidity display & Periodically polls the DHT20 sensor every 1 second via Software Timer 1. Displays integer temperature and humidity on LCD row 1 in the format \texttt{T:XXC | H:XX\%} during Automatic mode, while continuing background polling in other modes. & Runs automatically in the background; displayed continuously on LCD row 1 in Automatic mode. \\
+    \hline
+    5 & Global system reset  & Immediately forces both roads to Red (\texttt{SYSTEM\_INIT}), restores default durations, and displays \texttt{SYSTEM RESET} / \texttt{R1:RED | R2:RED} while held. Safely resumes Automatic mode upon release. & Press or hold the on-board USER button from any mode. \\
+    \hline
+    6 & Scheduler heartbeat \& one-shot indicator  & Toggles \texttt{USER\_LED1} every 500 ms as a live scheduler heartbeat and turns off \texttt{USER\_LED2} exactly 2 s after boot to demonstrate one-shot task (\texttt{Period = 0}) execution. & Runs automatically at startup via the O(1) scheduler. \\
+    \hline
+\end{tabularx}
 
 \subsection{System Block Diagram}
 The firmware is structured into a four-layer architecture that decouples high-level traffic control logic from low-level STM32 peripherals:
 \begin{itemize}
-    \item \textbf{Application Layer:} Implements the hardware-independent Finite State Machines (\texttt{fsm\_automatic\_run}, \texttt{fsm\_manual\_run}, \texttt{fsm\_tuning\_run}) coordinated by \texttt{fsm\_run()}, together with auxiliary LED indicator tasks (\texttt{heartbeat\_led\_task} and \texttt{startup\_led2\_oneshot\_task}).
-    \item \textbf{Scheduler Layer:} Provides a cooperative $O(1)$ time-triggered scheduler (\texttt{SCH\_Init}, \texttt{SCH\_Add\_Task}, \texttt{SCH\_Delete\_Task}, \texttt{SCH\_Update}, \texttt{SCH\_Dispatch\_Tasks}) backed by a relative-delay sorted task array driven by a 10\,ms timer tick.
-    \item \textbf{Driver / Module Layer:} Encapsulates peripheral control into reusable modules: \textbf{Button} (3-stage debouncing and long-press detection), \textbf{Software Timer} (non-blocking countdown flags), \textbf{Traffic Light} (2-bit road state control), \textbf{DHT20} (I2C sensor driver), and \textbf{I2C LCD} (auto-detecting 16$\times$2 display driver).
-    \item \textbf{Hardware Layer:} Comprises the STM32F103RB peripherals configured through STM32 HAL, including \textbf{TIM2} (10\,ms base interrupt), \textbf{GPIO} (traffic light outputs, button inputs, on-board LEDs), and \textbf{I2C1} (100\,kHz bus shared by the DHT20 and LCD).
+    \item Application Layer: Implements the hardware-independent Finite State Machines coordinated by \texttt{fsm\_run()}, together with auxiliary LED indicator tasks.
+    \item Scheduler Layer: Provides a cooperative O(1) time-triggered scheduler backed by a relative-delay sorted task array driven by a 10 ms timer tick.
+    \item Driver / Module Layer: Encapsulates peripheral control into reusable modules, including Button, Software Timer, Traffic Light, and I2C LCD.
+    \item Hardware Layer: Comprises the STM32F103RB peripherals configured through STM32 HAL, including TIM2, GPIO, and I2C1.
 \end{itemize}
+
 \begin{figure}[H]
     \centering
-    \includegraphics[width=0.85\textwidth]{graphic/SYS_BLOCK_DIAGRAM.drawio.png}
+    \includegraphics[width=0.9\textwidth]{graphic/FULL_SYS_BLOCK.drawio.png}
     \caption{System block diagram}
     \label{fig:system_block_diagram}
 \end{figure}

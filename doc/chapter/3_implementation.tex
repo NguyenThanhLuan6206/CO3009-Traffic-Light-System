@@ -1,485 +1,357 @@
 \section{Project Implementation}
 
 \subsection{Hardware Connections}
-Based on the XNUCLEO-F103RB schematic and the STM32CubeMX pinout configuration in \texttt{main.h} and \texttt{main.c}, all external peripherals and on-board components are mapped to specific STM32F103RB GPIO and I2C pins as detailed in Table~\ref{tab:hw_connections}.
+Based on the XNUCLEO-F103RB schematic and STM32CubeMX configuration in \texttt{main.h} and \texttt{main.c}, all peripherals and on-board components are mapped to STM32F103RB pins as listed in Table~\ref{tab:hw_connections}.
 
-\vspace{6pt}
-\noindent
-\begin{tabularx}{\textwidth}{|p{3.2cm}|p{2.2cm}|p{2.6cm}|p{2.8cm}|X|}
-    \hline
-    \rowcolor{tableheader}
-    \textbf{Device} & \textbf{Arduino pin} & \textbf{STM32 pin} & \textbf{GPIO mode} & \textbf{Name (User Label)} \\
-    \hline
-    Traffic light 1 & D3 & PB3 & Output PP & \texttt{D3} (Road 1 Signal A) \\
-    \hline
-    Traffic light 1 & D4 & PB5 & Output PP & \texttt{D4} (Road 1 Signal B) \\
-    \hline
-    Traffic light 2 & D5 & PB4 & Output PP & \texttt{D5} (Road 2 Signal A) \\
-    \hline
-    Traffic light 2 & D6 & PB10 & Output PP & \texttt{D6} (Road 2 Signal B) \\
-    \hline
-    Buttons 1, 2 & D7, D8 & PA8, PA9 & Input, Pull-up & \texttt{D7} (\texttt{BTN\_1}), \texttt{D8} (\texttt{BTN\_2}) \\
-    \hline
-    Buttons 3, 4 & D9, D10 & PC7, PB6 & Input, Pull-up & \texttt{D9} (\texttt{BTN\_3}), \texttt{D10} (\texttt{BTN\_4}) \\
-    \hline
-    On-board LEDs & -- & PA5, PC9 & Output PP & \texttt{USER\_LED1}, \texttt{USER\_LED2} \\
-    \hline
-    USER button & -- & PC13 & Input, Pull-up & \texttt{USER\_BUTTON} (Global Reset) \\
-    \hline
-    DHT20, LCD (I2C) & I2C Header & PB8 (SCL), PB9 (SDA) & I2C1 (AF OD, 100\,kHz) & DHT20: \texttt{0x38}; LCD: \texttt{0x3E} / \texttt{0x27} / \texttt{0x3F} \\
-    \hline
-\end{tabularx}
-\label{tab:hw_connections}
+\begin{table}[H]
+    \centering
+    \renewcommand{\arraystretch}{1.2}
+    \begin{tabularx}{\textwidth}{|>{\raggedright\arraybackslash}p{3.1cm}|>{\raggedright\arraybackslash}p{2.2cm}|>{\raggedright\arraybackslash}p{2.7cm}|>{\raggedright\arraybackslash}p{3.0cm}|>{\raggedright\arraybackslash}X|}
+        \hline
+        \rowcolor{tableheader}
+        \textbf{Device} & \textbf{Arduino pin} & \textbf{STM32 pin} & \textbf{GPIO mode} & \textbf{Name (User Label)} \\
+        \hline
+        Traffic light 1 & D3 & PB3 & Output PP & \texttt{D3} (Road 1 Signal A) \\
+        \hline
+        Traffic light 1 & D4 & PB5 & Output PP & \texttt{D4} (Road 1 Signal B) \\
+        \hline
+        Traffic light 2 & D5 & PB4 & Output PP & \texttt{D5} (Road 2 Signal A) \\
+        \hline
+        Traffic light 2 & D6 & PB10 & Output PP & \texttt{D6} (Road 2 Signal B) \\
+        \hline
+        Buttons 1, 2 & D7, D8 & PA8, PA9 & Input, Pull-up & \texttt{D7} (BTN\_1), \texttt{D8} (BTN\_2) \\
+        \hline
+        Buttons 3, 4 & D9, D10 & PC7, PB6 & Input, Pull-up & \texttt{D9} (BTN\_3), \texttt{D10} (BTN\_4) \\
+        \hline
+        On-board LEDs & -- & PA5, PC9 & Output PP & \texttt{USER\_LED1}, \texttt{USER\_LED2} \\
+        \hline
+        USER button & -- & PC13 & Input, Pull-up & \texttt{USER\_BUTTON} (Global Reset) \\
+        \hline
+        DHT20, LCD (I2C) & I2C Header & PB8 (SCL), PB9 (SDA) & I2C1 (AF OD, 100 kHz) & DHT20: 0x38; LCD: 0x3E / 0x27 / 0x3F \\
+        \hline
+    \end{tabularx}
+    \addtocounter{table}{-1}
+    \caption{Hardware pin connections between XNUCLEO-F103RB and peripherals}
+    \label{tab:hw_connections}
+\end{table}
 
-\vspace{8pt}
-Each traffic light module uses a 2-bit digital decoder controlled by two GPIO output pins (Signal~1 = Signal~A, Signal~2 = Signal~B). Hardware verification tests confirmed the 4-state truth table summarized below.
+Each traffic light module uses a 2-bit decoder driven by two GPIO output pins, following the truth table in Table~\ref{tab:traffic_truth_table}.
 
-\vspace{6pt}
-\noindent
-\begin{tabularx}{\textwidth}{|>{\centering\arraybackslash}p{3cm}|>{\centering\arraybackslash}p{3cm}|X|}
-    \hline
-    \rowcolor{tableheader}
-    \textbf{Signal 1} & \textbf{Signal 2} & \textbf{Light state} \\
-    \hline
-    0 & 0 & \texttt{OFF} (\texttt{OFF\_LIGHT} -- all LEDs turned off) \\
-    \hline
-    0 & 1 & \texttt{AMBER} (\texttt{YELLOW\_LIGHT} -- Yellow/Amber LED illuminated) \\
-    \hline
-    1 & 0 & \texttt{GREEN} (\texttt{GREEN\_LIGHT} -- Green LED illuminated) \\
-    \hline
-    1 & 1 & \texttt{RED} (\texttt{RED\_LIGHT} -- Red LED illuminated) \\
-    \hline
-\end{tabularx}
+\begin{table}[H]
+    \centering
+    \renewcommand{\arraystretch}{1.2}
+    \begin{tabularx}{\textwidth}{|>{\centering\arraybackslash}p{3cm}|>{\centering\arraybackslash}p{3cm}|>{\raggedright\arraybackslash}X|}
+        \hline
+        \rowcolor{tableheader}
+        \textbf{Signal 1} & \textbf{Signal 2} & \textbf{Light state} \\
+        \hline
+        0 & 0 & OFF (\texttt{OFF\_LIGHT} -- all LEDs off) \\
+        \hline
+        0 & 1 & AMBER (\texttt{YELLOW\_LIGHT} -- Amber LED on) \\
+        \hline
+        1 & 0 & GREEN (\texttt{GREEN\_LIGHT} -- Green LED on) \\
+        \hline
+        1 & 1 & RED (\texttt{RED\_LIGHT} -- Red LED on) \\
+        \hline
+    \end{tabularx}
+    \addtocounter{table}{-1}
+    \caption{2-bit traffic light decoder truth table}
+    \label{tab:traffic_truth_table}
+\end{table}
 
-\vspace{6pt}
-The GPIO initialization code generated by STM32CubeMX in \texttt{main.c} configures the traffic light pins and on-board LEDs as push-pull outputs initialized to logic low, while all external push buttons and the on-board \texttt{USER\_BUTTON} are configured as active-low inputs with internal pull-up resistors:
+The GPIO initialization code in \texttt{main.c} configures the traffic light pins and on-board LEDs as push-pull outputs initialized to logic low, while all push buttons are configured as active-low inputs with internal pull-up resistors:
 
-\begin{codebox}
-/* GPIO configuration excerpt (main.c - MX_GPIO_Init) */
-static void MX_GPIO_Init(void) {
-  GPIO_InitTypeDef GPIO_InitStruct = {0};
-
-  /* GPIO Ports Clock Enable */
-  __HAL_RCC_GPIOC_CLK_ENABLE();
-  __HAL_RCC_GPIOA_CLK_ENABLE();
-  __HAL_RCC_GPIOB_CLK_ENABLE();
-
-  /* Configure GPIO pin Output Level */
-  HAL_GPIO_WritePin(USER_LED1_GPIO_Port, USER_LED1_Pin, GPIO_PIN_RESET);
-  HAL_GPIO_WritePin(GPIOB, D6_Pin|D3_Pin|D5_Pin|D4_Pin, GPIO_PIN_RESET);
-  HAL_GPIO_WritePin(USER_LED2_GPIO_Port, USER_LED2_Pin, GPIO_PIN_RESET);
-
-  /* Configure GPIO pins : USER_BUTTON_Pin (PC13), D9_Pin (PC7) */
-  GPIO_InitStruct.Pin = USER_BUTTON_Pin|D9_Pin;
-  GPIO_InitStruct.Mode = GPIO_MODE_INPUT;
-  GPIO_InitStruct.Pull = GPIO_PULLUP;
-  HAL_GPIO_Init(GPIOC, &GPIO_InitStruct);
-
-  /* Configure GPIO pin : USER_LED1_Pin (PA5) */
-  GPIO_InitStruct.Pin = USER_LED1_Pin;
-  GPIO_InitStruct.Mode = GPIO_MODE_OUTPUT_PP;
-  GPIO_InitStruct.Pull = GPIO_NOPULL;
-  GPIO_InitStruct.Speed = GPIO_SPEED_FREQ_LOW;
-  HAL_GPIO_Init(USER_LED1_GPIO_Port, &GPIO_InitStruct);
-
-  /* Configure GPIO pins : D6_Pin (PB10), D3_Pin (PB3), D5_Pin (PB4), D4_Pin (PB5) */
-  GPIO_InitStruct.Pin = D6_Pin|D3_Pin|D5_Pin|D4_Pin;
-  GPIO_InitStruct.Mode = GPIO_MODE_OUTPUT_PP;
-  GPIO_InitStruct.Pull = GPIO_NOPULL;
-  GPIO_InitStruct.Speed = GPIO_SPEED_FREQ_LOW;
-  HAL_GPIO_Init(GPIOB, &GPIO_InitStruct);
-
-  /* Configure GPIO pin : USER_LED2_Pin (PC9) */
-  GPIO_InitStruct.Pin = USER_LED2_Pin;
-  GPIO_InitStruct.Mode = GPIO_MODE_OUTPUT_PP;
-  GPIO_InitStruct.Pull = GPIO_NOPULL;
-  GPIO_InitStruct.Speed = GPIO_SPEED_FREQ_LOW;
-  HAL_GPIO_Init(USER_LED2_GPIO_Port, &GPIO_InitStruct);
-
-  /* Configure GPIO pins : D7_Pin (PA8), D8_Pin (PA9) */
-  GPIO_InitStruct.Pin = D7_Pin|D8_Pin;
-  GPIO_InitStruct.Mode = GPIO_MODE_INPUT;
-  GPIO_InitStruct.Pull = GPIO_PULLUP;
-  HAL_GPIO_Init(GPIOA, &GPIO_InitStruct);
-
-  /* Configure GPIO pin : D10_Pin (PB6) */
-  GPIO_InitStruct.Pin = D10_Pin;
-  GPIO_InitStruct.Mode = GPIO_MODE_INPUT;
-  GPIO_InitStruct.Pull = GPIO_PULLUP;
-  HAL_GPIO_Init(D10_GPIO_Port, &GPIO_InitStruct);
-}
-\end{codebox}
+\inputcode{GPIO initialization}{code/gpio_init.c}
 
 \subsection{Scheduler Implementation}
 
 \subsubsection{Choice of Data Structure}
-To implement a deterministic cooperative scheduler on the resource-constrained STM32F103RB microcontroller, a \textbf{static array} (\texttt{sTask SCH\_tasks\_G[SCH\_MAX\_TASKS]}) sorted by \textbf{relative delay} (delta queue) is chosen over a dynamically allocated linked list:
+To implement a deterministic cooperative scheduler on the STM32F103RB microcontroller, a static array sorted by relative delay is chosen over a dynamically allocated linked list:
 \begin{itemize}
-    \item \textbf{Static Array vs. Linked List:} A static array eliminates dynamic heap allocation (\texttt{malloc}/\texttt{free}), preventing heap fragmentation and memory leaks during long-term operation. It also avoids per-node pointer overhead (saving 4 bytes per task) and guarantees predictable worst-case memory usage (\texttt{SCH\_MAX\_TASKS = 40}). Although insertion and deletion require shifting elements in $O(n)$ time, $n$ is small (typically $\le 10$ active tasks), making array shifting faster in practice due to CPU cache locality.
-    \item \textbf{Relative-Delay Organization for $O(1)$ ISR Update:} Tasks in \texttt{SCH\_tasks\_G} are ordered chronologically by execution time, where each task's \texttt{Delay} field stores the incremental number of ticks \emph{after} its immediate predecessor expires. Consequently, inside the timer interrupt service routine (\texttt{SCH\_Update}), the scheduler only decrements \texttt{SCH\_tasks\_G[0].Delay} at the head of the queue, guaranteeing strictly $O(1)$ ISR execution time.
+    \item Static Array vs. Linked List: A static array eliminates dynamic heap allocation, preventing heap fragmentation and memory leaks. It avoids per-node pointer overhead and guarantees bounded memory usage. Although insertion and deletion shift elements in O(n) time, the active task count is small (n $\le$ 10), making array shifting fast due to contiguous memory access.
+    \item Relative-Delay Organization for O(1) ISR Update: Tasks in \texttt{SCH\_tasks\_G} are ordered chronologically, where each task's \texttt{Delay} stores the incremental ticks after its predecessor expires. Inside the timer interrupt service routine, the scheduler only decrements \texttt{SCH\_tasks\_G[0].Delay}, guaranteeing O(1) ISR execution time.
 \end{itemize}
 
-\begin{codebox}
-/* Task control block and scheduler data structures (scheduler.h / scheduler.c) */
-typedef struct {
-    void   (*pTask)(void);  // Pointer to the task function
-    uint32_t Delay;         // Remaining ticks relative to the previous task
-    uint32_t Period;        // Execution period in ticks (0 = one-shot task)
-    uint8_t  RunMe;         // Flag indicating the task is ready to run
-    uint32_t TaskID;        // Unique identifier of the task
-} sTask;
-
-#define SCH_MAX_TASKS 40
-
-sTask SCH_tasks_G[SCH_MAX_TASKS];
-uint8_t SCH_count = 0;
-static uint32_t current_task_id = 0;
-\end{codebox}
+\inputcode{Scheduler data structures}{code/scheduler_struct.c}
 
 \subsubsection{Function Implementation}
-The scheduler module exposes five core functions in \texttt{scheduler.c}, summarized in the table below.
+The scheduler module provides five core functions in \texttt{scheduler.c}, summarized in Table~\ref{tab:scheduler_functions}.
 
-\vspace{6pt}
-\noindent
-\begin{tabularx}{\textwidth}{|p{4.0cm}|p{2.2cm}|X|}
-    \hline
-    \rowcolor{tableheader}
-    \textbf{Function} & \textbf{Complexity} & \textbf{Explanation} \\
-    \hline
-    \texttt{SCH\_Init} & $O(N)$ & Resets \texttt{SCH\_count = 0}, \texttt{current\_task\_id = 0}, and clears all \texttt{SCH\_MAX\_TASKS} ($N = 40$) entries in \texttt{SCH\_tasks\_G}. \\
-    \hline
-    \texttt{SCH\_Add\_Task} & $O(n)$ & Scans active tasks ($n = \text{SCH\_count}$), subtracting each task's \texttt{Delay} from \texttt{newDelay} until finding the sorted insertion point. Shifts trailing tasks right by one slot, subtracts \texttt{newDelay} from \texttt{SCH\_tasks\_G[index + 1].Delay} to preserve the relative timeline, inserts the new task, sets \texttt{RunMe = 1} if \texttt{newDelay == 0}, and returns a unique \texttt{TaskID}. \\
-    \hline
-    \texttt{SCH\_Delete\_Task} & $O(n)$ & Locates the task matching \texttt{taskID}. If a successor exists, adds the removed task's remaining \texttt{Delay} to \texttt{SCH\_tasks\_G[index + 1].Delay} so subsequent deadlines remain unchanged. Shifts trailing tasks left, decrements \texttt{SCH\_count}, and marks the new head ready (\texttt{RunMe = 1}) if its \texttt{Delay == 0}. \\
-    \hline
-    \texttt{SCH\_Update} & $O(1)$ & Called inside the 10\,ms \texttt{TIM2} interrupt. If \texttt{SCH\_count > 0}, decrements only \texttt{SCH\_tasks\_G[0].Delay} and sets \texttt{SCH\_tasks\_G[0].RunMe = 1} when it reaches zero. \\
-    \hline
-    \texttt{SCH\_Dispatch\_Tasks} & $O(k \cdot n)$ & Runs continuously in \texttt{while(1)}. While the head task has \texttt{RunMe > 0} ($k$ expired tasks at the current tick), invokes \texttt{pTask()}, removes the head task via \texttt{SCH\_Delete\_Task}, and re-inserts it via \texttt{SCH\_Add\_Task} if \texttt{Period > 0}. One-shot tasks (\texttt{Period == 0}) are not re-added. \\
-    \hline
-\end{tabularx}
+\begin{table}[H]
+    \centering
+    \renewcommand{\arraystretch}{1.2}
+    \begin{tabularx}{\textwidth}{|>{\raggedright\arraybackslash}p{4.0cm}|>{\raggedright\arraybackslash}p{2.2cm}|>{\raggedright\arraybackslash}X|}
+        \hline
+        \rowcolor{tableheader}
+        \textbf{Function} & \textbf{Complexity} & \textbf{Explanation} \\
+        \hline
+        \texttt{SCH\_Init} & O(N) & Resets \texttt{SCH\_count = 0}, \texttt{current\_task\_id = 0}, and clears all N = 40 entries in \texttt{SCH\_tasks\_G}. \\
+        \hline
+        \texttt{SCH\_Add\_Task} & O(n) & Scans active tasks (n = SCH\_count) to find the sorted position, shifts trailing tasks right, adjusts the successor's relative delay, sets \texttt{RunMe = 1} if \texttt{newDelay == 0}, and returns a unique \texttt{TaskID}. \\
+        \hline
+        \texttt{SCH\_Delete\_Task} & O(n) & Locates the task by \texttt{taskID}, adds its remaining \texttt{Delay} to the next task so subsequent deadlines remain unchanged, shifts trailing tasks left, and updates \texttt{RunMe} if the new head has \texttt{Delay == 0}. \\
+        \hline
+        \texttt{SCH\_Update} & O(1) & Called inside the 10 ms TIM2 interrupt. Decrements \texttt{SCH\_tasks\_G[0].Delay} and sets \texttt{SCH\_tasks\_G[0].RunMe = 1} when it reaches zero. \\
+        \hline
+        \texttt{SCH\_Dispatch\_Tasks} & O(k * n) & Runs in the main \texttt{while(1)} loop. Executes every ready head task (\texttt{RunMe > 0}), deletes it via \texttt{SCH\_Delete\_Task}, and re-inserts it via \texttt{SCH\_Add\_Task} if \texttt{Period > 0}. One-shot tasks (\texttt{Period == 0}) are not re-added. \\
+        \hline
+    \end{tabularx}
+    \addtocounter{table}{-1}
+    \caption{Core functions of the cooperative scheduler}
+    \label{tab:scheduler_functions}
+\end{table}
 
-\vspace{6pt}
-The key implementations of \texttt{SCH\_Update}, \texttt{SCH\_Add\_Task}, and \texttt{SCH\_Dispatch\_Tasks} from \texttt{scheduler.c} are shown below:
+The implementations of \texttt{SCH\_Update}, \texttt{SCH\_Add\_Task}, and \texttt{SCH\_Dispatch\_Tasks} in \texttt{scheduler.c} are shown below:
 
-\begin{codebox}
-/* O(1) Timer ISR update (scheduler.c) */
-void SCH_Update(void) {
-    if (SCH_count == 0) return;
-
-    if (SCH_tasks_G[0].Delay > 0) {
-        SCH_tasks_G[0].Delay--;
-    }
-    if (SCH_tasks_G[0].Delay == 0) {
-        SCH_tasks_G[0].RunMe = 1;
-    }
-}
-
-/* Sorted relative-delay task insertion (scheduler.c) */
-uint32_t SCH_Add_Task(void (*pFunc)(void), uint32_t DELAY, uint32_t PERIOD) {
-    if (SCH_count >= SCH_MAX_TASKS) return 0;
-
-    uint32_t newDelay = DELAY;
-    uint8_t index = 0;
-
-    for (index = 0; index < SCH_count; index++) {
-        if (newDelay >= SCH_tasks_G[index].Delay) {
-            newDelay -= SCH_tasks_G[index].Delay;
-        } else {
-            break;
-        }
-    }
-
-    for (int i = SCH_count; i > index; i--) {
-        SCH_tasks_G[i] = SCH_tasks_G[i - 1];
-    }
-
-    if (index < SCH_count) {
-        SCH_tasks_G[index + 1].Delay -= newDelay;
-    }
-
-    SCH_tasks_G[index].pTask  = pFunc;
-    SCH_tasks_G[index].Delay  = newDelay;
-    SCH_tasks_G[index].Period = PERIOD;
-    SCH_tasks_G[index].RunMe  = (newDelay == 0) ? 1 : 0;
-
-    current_task_id++;
-    SCH_tasks_G[index].TaskID = current_task_id;
-    SCH_count++;
-    return SCH_tasks_G[index].TaskID;
-}
-
-/* Task dispatcher handling periodic and one-shot tasks (scheduler.c) */
-void SCH_Dispatch_Tasks(void) {
-    while (SCH_count > 0 && SCH_tasks_G[0].RunMe > 0) {
-        void (*pFunction)(void) = SCH_tasks_G[0].pTask;
-        uint32_t period = SCH_tasks_G[0].Period;
-        uint32_t id     = SCH_tasks_G[0].TaskID;
-
-        if (pFunction != 0) {
-            (*pFunction)();
-        }
-
-        SCH_Delete_Task(id);
-
-        if (period > 0) {
-            SCH_Add_Task(pFunction, period, period);
-        }
-    }
-}
-\end{codebox}
+\inputcode{Scheduler core functions}{code/scheduler_core.c}
 
 \subsubsection{System Task List}
-At startup in \texttt{main.c}, five cooperative tasks are registered with the scheduler (where $1\text{ tick} = 10\text{ ms}$):
+At startup in \texttt{main.c}, five cooperative tasks are registered with the scheduler, as listed in Table~\ref{tab:system_tasks}.
 
-\vspace{6pt}
-\noindent
-\begin{tabularx}{\textwidth}{|p{4.3cm}|p{2.2cm}|p{2.3cm}|X|}
-    \hline
-    \rowcolor{tableheader}
-    \textbf{Task} & \textbf{Delay (ms)} & \textbf{Period (ms)} & \textbf{Description} \\
-    \hline
-    \texttt{timer\_run} & 0 & 10 & Updates non-blocking software timer counters every 10\,ms. \\
-    \hline
-    \texttt{button\_read} & 0 & 10 & Samples and 3-stage debounces all 5 buttons every 10\,ms. \\
-    \hline
-    \texttt{fsm\_run} & 10 & 10 & Runs the active mode FSM, periodic DHT20 reads (1000\,ms via Timer~1), and event-driven LCD updates. \\
-    \hline
-    \texttt{heartbeat\_led\_task} & 0 & 500 & Toggles \texttt{USER\_LED1} (\texttt{PA5}) every 500\,ms as a scheduler heartbeat. \\
-    \hline
-    \texttt{startup\_led2\_oneshot\_task} & 2000 & 0 & One-shot task (\texttt{Period = 0}): turns off \texttt{USER\_LED2} (\texttt{PC9}) 2\,s after boot. \\
-    \hline
-\end{tabularx}
+\begin{table}[H]
+    \centering
+    \renewcommand{\arraystretch}{1.2}
+    \begin{tabularx}{\textwidth}{|>{\raggedright\arraybackslash}p{5.5cm}|>{\raggedright\arraybackslash}p{1.9cm}|>{\raggedright\arraybackslash}p{2.0cm}|>{\raggedright\arraybackslash}X|}
+        \hline
+        \rowcolor{tableheader}
+        \textbf{Task} & \textbf{Delay (ms)} & \textbf{Period (ms)} & \textbf{Description} \\
+        \hline
+        \texttt{timer\_run} & 0 & 10 & Updates non-blocking software timer counters every 10 ms. \\
+        \hline
+        \texttt{button\_read} & 0 & 10 & Samples and debounces all 5 buttons every 10 ms. \\
+        \hline
+        \texttt{fsm\_run} & 10 & 10 & Executes the active finite state machine, periodic DHT20 sensor reads, and LCD updates. \\
+        \hline
+        \texttt{heartbeat\_led\_task} & 0 & 500 & Toggles \texttt{USER\_LED1} (PA5) every 500 ms as a scheduler heartbeat. \\
+        \hline
+        \texttt{startup\_led2\_oneshot\_task} & 2000 & 0 & One-shot task (Period = 0): turns off \texttt{USER\_LED2} (PC9) 2 s after boot. \\
+        \hline
+    \end{tabularx}
+    \addtocounter{table}{-1}
+    \caption{System tasks registered in the scheduler}
+    \label{tab:system_tasks}
+\end{table}
 
-\vspace{6pt}
-\noindent \textbf{Timer Interrupt Tick Calculation:} The system uses \texttt{TIM2} clocked by the internal 8\,MHz HSI oscillator ($f_{\text{TIM2}} = 8\text{ MHz}$, with \texttt{AHB} and \texttt{APB1} prescalers set to 1). In \texttt{MX\_TIM2\_Init()}, the prescaler is configured to $\text{PSC} = 7999$ and the auto-reload counter period to $\text{ARR} = 9$, yielding an exact interrupt tick of $10\text{ ms}$:
+Timer Interrupt Tick Calculation: \texttt{TIM2} is clocked by the internal 8 MHz HSI oscillator ($f_{\text{TIM2}} = 8\text{ MHz}$). In \texttt{MX\_TIM2\_Init()}, the prescaler is set to $\text{PSC} = 7999$ and the auto-reload period to $\text{ARR} = 9$, producing an exact 10 ms interrupt tick:
 \[
-T_{\text{tick}} = \frac{(\text{PSC} + 1) \times (\text{ARR} + 1)}{f_{\text{TIM2}}} = \frac{(7999 + 1) \times (9 + 1)}{8 \times 10^6\text{ Hz}} = \frac{80{,}000}{8{,}000{,}000} = 0.01\text{ s} = 10\text{ ms}.
+T_{\text{tick}} = \frac{(\text{PSC} + 1) \times (\text{ARR} + 1)}{f_{\text{TIM2}}} = \frac{(7999 + 1) \times (9 + 1)}{8 \times 10^6\text{ Hz}} = 0.01\text{ s} = 10\text{ ms}.
 \]
 
 \subsection{Supporting Module Implementation}
 
 \subsubsection{Software Timer}
-The Software Timer module (\texttt{software\_timer.h} / \texttt{software\_timer.c}) provides \texttt{NUM\_TIMERS = 4} independent non-blocking countdown timers driven by the 10\,ms scheduler tick (\texttt{TICK = 10}). Calling \texttt{setTimer(index, duration)} converts \texttt{duration} (in ms) into tick counts via \texttt{timer\_counter[index] = duration / TICK} and clears \texttt{timer\_flag[index] = 0}. Every 10\,ms, \texttt{timer\_run()} decrements all active counters and sets \texttt{timer\_flag[index] = 1} upon expiration. Specifically, Timer~0 handles the 1\,s traffic phase countdown and 1.5\,s validation display, Timer~1 triggers the 1\,s DHT20 sensor reading interval, and Timer~2 generates the 2\,Hz (250\,ms half-period) LED blinking in Tuning mode.
+The Software Timer module provides four independent non-blocking countdown timers driven by the 10 ms scheduler tick. Calling converts milliseconds into ticks via \texttt{timer\_counter[index] = duration / 10} and clears \texttt{timer\_flag[index] = 0}. Every 10 ms, \texttt{timer\_run()} decrements active counters and sets \texttt{timer\_flag[index] = 1} upon expiration. Timer 0 controls the 1 s traffic phase countdown and 1.5 s validation display, Timer 1 triggers the 1 s DHT20 polling interval, and Timer 2 generates the 2 Hz LED blinking in Tuning mode.
 
 \subsubsection{Button}
-The Button module (\texttt{button.h} / \texttt{button.c}) manages \texttt{NUM\_BUTTONS = 5} active-low inputs (\texttt{D7}--\texttt{D10} at indices \texttt{0..3}, and \texttt{PC13} at index \texttt{BTN\_USER\_RESET = 4}):
+The Button module manages five active-low inputs:
 \begin{itemize}
-    \item \textbf{3-Stage Debouncing:} Every 10\,ms, \texttt{button\_read()} shifts raw GPIO readings through three buffers (\texttt{debounceBuffer1..3}). A state transition is accepted only when three consecutive samples agree (30\,ms stability filter), preventing mechanical contact bounce.
-    \item \textbf{Single-Press, Long-Press, and Level Detection:} On a falling edge (\texttt{GPIO\_PIN\_RESET}), \texttt{flagForButtonPressed[i]} is set and consumed once by \texttt{isButtonPressed(i)}. Simultaneously, a countdown timer is loaded with 50 ticks ($50 \times 10\text{ ms} = 0.5\text{ s}$). If the button remains held until the counter reaches zero, \texttt{flagForButtonLongPressed[i]} is raised (queried via \texttt{isButtonLongPressed(i)}) and the counter reloads with 20 ticks ($200\text{ ms}$) for smooth auto-repeat value adjustment in Tuning mode. Additionally, \texttt{isButtonHeld(i)} returns the live debounced level for continuous reset monitoring on \texttt{PC13}.
+    \item 3-Stage Debouncing: Every 10 ms, \texttt{button\_read()} shifts raw GPIO readings through three buffers. A state change is accepted only when three consecutive samples match.
+    \item Single-Press, Long-Press, and Level Detection: On a falling edge, \texttt{flagForButtonPressed[i]} is set and consumed once by \texttt{isButtonPressed(i)}. If held for 50 ticks, \texttt{flagForButtonLongPressed[i]} is raised via \texttt{isButtonLongPressed(i)} and repeats every 20 ticks for value adjustment in Tuning mode. Meanwhile, \texttt{isButtonHeld(i)} returns the live debounced level for continuous reset monitoring on PC13.
 \end{itemize}
 
 \subsubsection{Traffic Light Control Module}
-The Traffic Light module (\texttt{traffic\_light.h} / \texttt{traffic\_light.c}) abstracts the 2-bit GPIO signaling for both intersection roads. Functions \texttt{set\_traffic\_light\_NS()} and \texttt{set\_traffic\_light\_WE()} map symbolic states (\texttt{RED\_LIGHT}, \texttt{GREEN\_LIGHT}, \texttt{YELLOW\_LIGHT}, \texttt{OFF\_LIGHT}) to the corresponding logic levels on pins \texttt{D3}--\texttt{D4} and \texttt{D5}--\texttt{D6}. High-level FSM code interacts exclusively through \texttt{traffic\_light\_init()} (which initializes both roads to Red for safety), \texttt{traffic\_set(road, color)}, and \texttt{traffic\_clear(road)}.
+The Traffic Light module abstracts the 2-bit GPIO signaling for both intersection roads. Functions \texttt{set\_traffic\_light\_NS()} and \texttt{set\_traffic\_light\_WE()} map symbolic states to logic levels on pins D3--D4 and D5--D6. The finite state machine interacts exclusively through \texttt{traffic\_light\_init()}, \texttt{traffic\_set(road, color)}, and \texttt{traffic\_clear(road)}.
 
 \subsubsection{DHT20 and LCD (I2C)}
-Both the DHT20 sensor and the 16$\times$2 LCD share the \texttt{I2C1} peripheral (\texttt{PB8}/\texttt{PB9}) at 100\,kHz:
+Both the DHT20 sensor and the 16x2 LCD share the \texttt{I2C1} bus at 100 kHz:
 \begin{itemize}
-    \item \textbf{I2C Device Addresses:} The DHT20 uses fixed 7-bit address \texttt{0x38} (8-bit \texttt{0x70}). During \texttt{lcd\_init()}, the LCD driver automatically probes \texttt{I2C1} using \texttt{HAL\_I2C\_IsDeviceReady()} to detect either a native Grove 16$\times$2 LCD (AIP31068L at 7-bit \texttt{0x3E}) or a PCF8574 I2C backpack (\texttt{0x27} or \texttt{0x3F}), switching seamlessly between 8-bit Grove control bytes (\texttt{0x80}/\texttt{0x40}) and 4-bit PCF8574 nibble transfers.
-    \item \textbf{Non-Blocking DHT20 Communication Sequence:} To avoid blocking the cooperative scheduler with an 80\,ms \texttt{HAL\_Delay()}, \texttt{dht20\_read()} uses a two-phase state variable (\texttt{dht20\_state}) invoked every 1\,s by Timer~1: in state~0, it transmits the 3-byte measurement trigger command \texttt{\{0xAC, 0x33, 0x00\}}; on the subsequent call in state~1, it reads 7 bytes, verifies that the busy flag is cleared (\texttt{(read\_buf[0] \& 0x80) == 0}), extracts the 20-bit raw humidity and temperature values, and resets \texttt{dht20\_state = 0}.
-    \item \textbf{Temperature and Humidity Conversion Formulas:} From the 20-bit raw readings ($2^{20} = 1{,}048{,}576$), relative humidity and temperature are computed as:
+    \item I2C Device Addresses: The DHT20 uses 7-bit address \texttt{0x38}. During \texttt{lcd\_init()}, the driver probes \texttt{I2C1} with \texttt{HAL\_I2C\_IsDeviceReady()} to auto-detect either a native Grove 16x2 LCD or a PCF8574 I2C backpack.
+    \item Non-Blocking DHT20 Sequence: To avoid blocking the scheduler with an 80 ms delay, \texttt{dht20\_read()} uses a two-phase state variable invoked every 1 s by Timer 1: in state 0, it transmits the 3-byte trigger command \texttt{\{0xAC, 0x33, 0x00\}}; in state 1, it reads 7 bytes, checks that the busy bit is cleared, extracts the 20-bit raw humidity and temperature values, and resets to state 0.
+    \item Conversion Formulas: From the 20-bit raw values ($2^{20} = 1{,}048{,}576$), relative humidity and temperature are calculated as:
     \[
     \text{Humidity (\%)} = \frac{\text{raw\_humidity}}{1{,}048{,}576} \times 100.0, \qquad
     \text{Temperature ($^\circ$C)} = \frac{\text{raw\_temperature}}{1{,}048{,}576} \times 200.0 - 50.0.
     \]
-    \item \textbf{LCD Display Functions:} The driver provides \texttt{lcd\_init()}, \texttt{lcd\_set\_cursor(row, col)}, \texttt{lcd\_print\_string(str)}, \texttt{lcd\_print\_number(num)}, and a non-blocking \texttt{lcd\_clear()} that overwrites both 16-character rows with spaces rather than issuing hardware clear command \texttt{0x01} (which requires a 2\,ms delay).
+    \item LCD Display Functions: The driver provides \texttt{lcd\_init()}, \texttt{lcd\_set\_cursor(row, col)}, \texttt{lcd\_print\_string(str)}, \texttt{lcd\_print\_number(num)}, and a non-blocking \texttt{lcd\_clear()} that overwrites both 16-character rows with spaces instead of using hardware clear command \texttt{0x01}.
 \end{itemize}
 
-\vspace{6pt}
-\noindent
-\begin{tabularx}{\textwidth}{|p{3.2cm}|p{4.2cm}|X|}
-    \hline
-    \rowcolor{tableheader}
-    \textbf{Module} & \textbf{File} & \textbf{Main functions (API)} \\
-    \hline
-    Software Timer & \texttt{software\_timer.h / .c} & \texttt{setTimer(index, duration)}, \texttt{timer\_run()} \\
-    \hline
-    Button & \texttt{button.h / .c} & \texttt{button\_init()}, \texttt{button\_read()}, \texttt{isButtonPressed(idx)}, \texttt{isButtonLongPressed(idx)}, \texttt{isButtonHeld(idx)} \\
-    \hline
-    Traffic light & \texttt{traffic\_light.h / .c} & \texttt{traffic\_light\_init()}, \texttt{traffic\_set(road, color)}, \texttt{traffic\_clear(road)} \\
-    \hline
-    DHT20 & \texttt{dht20.h / .c} & \texttt{dht20\_init()}, \texttt{dht20\_read()}, \texttt{dht20\_get\_temperature()}, \texttt{dht20\_get\_humidity()} \\
-    \hline
-    LCD & \texttt{lcd.h / .c} & \texttt{lcd\_init()}, \texttt{lcd\_clear()}, \texttt{lcd\_set\_cursor(row, col)}, \texttt{lcd\_print\_string(str)}, \texttt{lcd\_print\_number(num)} \\
-    \hline
-\end{tabularx}
+Table~\ref{tab:module_apis} summarizes the public APIs of all supporting modules.
 
-\subsection{State Machine Design}
+\begin{table}[H]
+    \centering
+    \renewcommand{\arraystretch}{1.2}
+    \begin{tabularx}{\textwidth}{|>{\raggedright\arraybackslash}p{3.2cm}|>{\raggedright\arraybackslash}p{4.2cm}|>{\raggedright\arraybackslash}X|}
+        \hline
+        \rowcolor{tableheader}
+        \textbf{Module} & \textbf{File} & \textbf{Main functions (API)} \\
+        \hline
+        Software Timer & \texttt{software\_timer.h / .c} & \texttt{setTimer(index, duration)}, \texttt{timer\_run()} \\
+        \hline
+        Button & \texttt{button.h / .c} & \texttt{button\_init()}, \texttt{button\_read()}, \texttt{isButtonPressed(idx)}, \texttt{isButtonLongPressed(idx)}, \texttt{isButtonHeld(idx)} \\
+        \hline
+        Traffic light & \texttt{traffic\_light.h / .c} & \texttt{traffic\_light\_init()}, \texttt{traffic\_set(road, color)}, \texttt{traffic\_clear(road)} \\
+        \hline
+        DHT20 & \texttt{dht20.h / .c} & \texttt{dht20\_init()}, \texttt{dht20\_read()}, \texttt{dht20\_get\_temperature()}, \texttt{dht20\_get\_humidity()} \\
+        \hline
+        LCD & \texttt{lcd.h / .c} & \texttt{lcd\_init()}, \texttt{lcd\_clear()}, \texttt{lcd\_set\_cursor(row, col)}, \texttt{lcd\_print\_string(str)}, \texttt{lcd\_print\_number(num)} \\
+        \hline
+    \end{tabularx}
+    \addtocounter{table}{-1}
+    \caption{Summary of supporting module APIs}
+    \label{tab:module_apis}
+\end{table}
 
-\subsubsection{Automatic Mode State Machine}
-Figure~\ref{fig:automatic_fsm} illustrates the Automatic Mode state machine. Upon power-on or pressing the global reset button (\texttt{PC13}), the system enters \texttt{SYS\_INIT}, sets both roads to Red, restores default durations ($T_{\text{Red}} = 5\text{ s}$, $T_{\text{Green}} = 3\text{ s}$, $T_{\text{Amber}} = 2\text{ s}$), and transitions to \texttt{AUTO\_INIT} once \texttt{PC13} is released. It then cycles continuously through four mutually exclusive phases driven by 1\,s timeout events from Timer~0, while pressing \texttt{BTN\_1} in any active phase switches the system to Manual Mode (\texttt{MAN\_INIT}).
+\subsection{Finite State Machine Design}
+
+\subsubsection{Automatic Mode Finite State Machine}
+Figure~\ref{fig:automatic_fsm} shows the Automatic Mode finite state machine. At power-on or global reset (\texttt{PC13}), the system enters \texttt{SYS\_INIT}, sets both roads to Red, restores default durations (Red = 5 s, Green = 3 s, Amber = 2 s), and enters \texttt{AUTO\_INIT} when \texttt{PC13} is released. It then cycles through four traffic phases driven by 1 s events from Timer 0, while pressing \texttt{BTN\_1} switches to Manual Mode.
 
 \begin{figure}[H]
     \centering
-    \includegraphics[width=0.85\textwidth]{graphic/FSM_Automatic_Mode.png}
-    \caption{Automatic mode state machine}
+    \includegraphics[width=0.95\textwidth]{graphic/FSM_Automatic_Mode.png}
+    \caption{Automatic mode finite state machine}
     \label{fig:automatic_fsm}
 \end{figure}
 
-\noindent
-\begin{tabularx}{\textwidth}{|p{3.7cm}|p{1.6cm}|p{1.6cm}|X|p{3.6cm}|}
-    \hline
-    \rowcolor{tableheader}
-    \textbf{State} & \textbf{Road 1} & \textbf{Road 2} & \textbf{Event / Action} & \textbf{Next state} \\
-    \hline
-    \texttt{SYS\_INIT} & Red & Red & \texttt{PC13} released: reset default timings (5s/3s/2s) & \texttt{AUTO\_INIT} \\
-    \hline
-    \texttt{AUTO\_INIT} & Red & Green & Unconditional: load \texttt{count\_road1 = time\_red}, \texttt{count\_road2 = time\_green}, start Timer~0 (1\,s) & \texttt{AUTO\_RED1\_GREEN2} \\
-    \hline
-    \texttt{AUTO\_RED1\_GREEN2} & Red & Green & \texttt{count\_road2 == 0}: load \texttt{count\_road2 = time\_amber} \newline \texttt{BTN\_1} pressed: enter Manual mode & \texttt{AUTO\_RED1\_AMBER2} \newline \texttt{MAN\_INIT} \\
-    \hline
-    \texttt{AUTO\_RED1\_AMBER2} & Red & Amber & \texttt{count\_road2 == 0}: load \texttt{count\_road1 = time\_green}, \texttt{count\_road2 = time\_red} \newline \texttt{BTN\_1} pressed: enter Manual mode & \texttt{AUTO\_GREEN1\_RED2} \newline \texttt{MAN\_INIT} \\
-    \hline
-    \texttt{AUTO\_GREEN1\_RED2} & Green & Red & \texttt{count\_road1 == 0}: load \texttt{count\_road1 = time\_amber} \newline \texttt{BTN\_1} pressed: enter Manual mode & \texttt{AUTO\_AMBER1\_RED2} \newline \texttt{MAN\_INIT} \\
-    \hline
-    \texttt{AUTO\_AMBER1\_RED2} & Amber & Red & \texttt{count\_road1 == 0}: reload \texttt{count\_road1 = time\_red}, \texttt{count\_road2 = time\_green} \newline \texttt{BTN\_1} pressed: enter Manual mode & \texttt{AUTO\_RED1\_GREEN2} \newline \texttt{MAN\_INIT} \\
-    \hline
-\end{tabularx}
+\begin{table}[H]
+    \centering
+    \renewcommand{\arraystretch}{1.2}
+    \begin{tabularx}{\textwidth}{|>{\raggedright\arraybackslash}p{3.8cm}|>{\raggedright\arraybackslash}p{1.5cm}|>{\raggedright\arraybackslash}p{1.5cm}|>{\raggedright\arraybackslash}X|>{\raggedright\arraybackslash}p{3.8cm}|}
+        \hline
+        \rowcolor{tableheader}
+        \textbf{State} & \textbf{Road 1} & \textbf{Road 2} & \textbf{Event / Action} & \textbf{Next state} \\
+        \hline
+        \texttt{SYS\_INIT} & Red & Red & \texttt{PC13} released: reset default timings (5s/3s/2s) & \texttt{AUTO\_INIT} \\
+        \hline
+        \texttt{AUTO\_INIT} & Red & Green & Unconditional: load counters, start Timer 0 (1 s) & \texttt{AUTO\_RED1\_GREEN2} \\
+        \hline
+        \multirow{2}{*}{\texttt{AUTO\_RED1\_GREEN2}} & \multirow{2}{*}{Red} & \multirow{2}{*}{Green} & \texttt{count\_road2 == 0}: load Amber duration & \texttt{AUTO\_RED1\_AMBER2} \\
+        \cline{4-5}
+         & & & \texttt{BTN\_1} pressed & \texttt{MAN\_INIT} \\
+        \hline
+        \multirow{2}{*}{\texttt{AUTO\_RED1\_AMBER2}} & \multirow{2}{*}{Red} & \multirow{2}{*}{Amber} & \texttt{count\_road2 == 0}: load Green1 and Red2 & \texttt{AUTO\_GREEN1\_RED2} \\
+        \cline{4-5}
+         & & & \texttt{BTN\_1} pressed & \texttt{MAN\_INIT} \\
+        \hline
+        \multirow{2}{*}{\texttt{AUTO\_GREEN1\_RED2}} & \multirow{2}{*}{Green} & \multirow{2}{*}{Red} & \texttt{count\_road1 == 0}: load Amber duration & \texttt{AUTO\_AMBER1\_RED2} \\
+        \cline{4-5}
+         & & & \texttt{BTN\_1} pressed & \texttt{MAN\_INIT} \\
+        \hline
+        \multirow{2}{*}{\texttt{AUTO\_AMBER1\_RED2}} & \multirow{2}{*}{Amber} & \multirow{2}{*}{Red} & \texttt{count\_road1 == 0}: reload Red1 and Green2 & \texttt{AUTO\_RED1\_GREEN2} \\
+        \cline{4-5}
+         & & & \texttt{BTN\_1} pressed & \texttt{MAN\_INIT} \\
+        \hline
+    \end{tabularx}
+    \addtocounter{table}{-1}
+    \caption{State transition table for Automatic mode}
+    \label{tab:auto_fsm_table}
+\end{table}
 
-\subsubsection{Manual Mode State Machine}
-Figure~\ref{fig:manual_fsm} shows the Manual Mode state machine. Entering via \texttt{MAN\_INIT} sets the intersection to \texttt{MAN\_RED1\_GREEN2} and updates the LCD to \texttt{MODE: MANUAL}. Pressing \texttt{BTN\_2} steps sequentially through the four safe traffic phases, pressing \texttt{BTN\_3} from any phase forces an immediate emergency All-Red state (\texttt{MAN\_ALL\_RED}), and pressing \texttt{BTN\_1} transitions to Timing Adjustment Mode (\texttt{TUN\_INIT}).
+\subsubsection{Manual Mode Finite State Machine}
+Figure~\ref{fig:manual_fsm} shows the Manual Mode finite state machine. Entering via \texttt{MAN\_INIT} sets the intersection to \texttt{MAN\_RED1\_GREEN2} and displays \texttt{MODE: MANUAL} on the LCD. Pressing \texttt{BTN\_2} steps sequentially through the four phases, pressing \texttt{BTN\_3} forces an emergency All-Red state, and pressing \texttt{BTN\_1} enters Timing Adjustment Mode.
 
 \begin{figure}[H]
     \centering
-    \includegraphics[width=0.85\textwidth]{graphic/FSM_Manual_Mode.png}
-    \caption{Manual mode state machine}
+    \includegraphics[width=1\textwidth]{graphic/FSM_Manual_Mode.png}
+    \caption{Manual mode finite state machine}
     \label{fig:manual_fsm}
 \end{figure}
 
-\noindent
-\begin{tabularx}{\textwidth}{|p{3.7cm}|p{1.6cm}|p{1.6cm}|X|p{3.6cm}|}
-    \hline
-    \rowcolor{tableheader}
-    \textbf{State} & \textbf{Road 1} & \textbf{Road 2} & \textbf{Event / Action} & \textbf{Next state} \\
-    \hline
-    \texttt{MAN\_INIT} & Red & Green & Unconditional: clear stale button flags, update LCD & \texttt{MAN\_RED1\_GREEN2} \\
-    \hline
-    \texttt{MAN\_RED1\_GREEN2} & Red & Green & \texttt{BTN\_2} pressed \newline \texttt{BTN\_3} pressed \newline \texttt{BTN\_1} pressed & \texttt{MAN\_RED1\_AMBER2} \newline \texttt{MAN\_ALL\_RED} \newline \texttt{TUN\_INIT} \\
-    \hline
-    \texttt{MAN\_RED1\_AMBER2} & Red & Amber & \texttt{BTN\_2} pressed \newline \texttt{BTN\_3} pressed \newline \texttt{BTN\_1} pressed & \texttt{MAN\_GREEN1\_RED2} \newline \texttt{MAN\_ALL\_RED} \newline \texttt{TUN\_INIT} \\
-    \hline
-    \texttt{MAN\_GREEN1\_RED2} & Green & Red & \texttt{BTN\_2} pressed \newline \texttt{BTN\_3} pressed \newline \texttt{BTN\_1} pressed & \texttt{MAN\_AMBER1\_RED2} \newline \texttt{MAN\_ALL\_RED} \newline \texttt{TUN\_INIT} \\
-    \hline
-    \texttt{MAN\_AMBER1\_RED2} & Amber & Red & \texttt{BTN\_2} pressed \newline \texttt{BTN\_3} pressed \newline \texttt{BTN\_1} pressed & \texttt{MAN\_RED1\_GREEN2} \newline \texttt{MAN\_ALL\_RED} \newline \texttt{TUN\_INIT} \\
-    \hline
-    \texttt{MAN\_ALL\_RED} & Red & Red & \texttt{BTN\_2} pressed (resume safe cycle) \newline \texttt{BTN\_1} pressed & \texttt{MAN\_RED1\_GREEN2} \newline \texttt{TUN\_INIT} \\
-    \hline
-\end{tabularx}
+\begin{table}[H]
+    \centering
+    \renewcommand{\arraystretch}{1.2}
+    \begin{tabularx}{\textwidth}{|>{\raggedright\arraybackslash}p{3.8cm}|>{\raggedright\arraybackslash}p{1.5cm}|>{\raggedright\arraybackslash}p{1.5cm}|>{\raggedright\arraybackslash}X|>{\raggedright\arraybackslash}p{3.8cm}|}
+        \hline
+        \rowcolor{tableheader}
+        \textbf{State} & \textbf{Road 1} & \textbf{Road 2} & \textbf{Event / Action} & \textbf{Next state} \\
+        \hline
+        \texttt{MAN\_INIT} & Red & Green & Unconditional: clear stale button flags, update LCD & \texttt{MAN\_RED1\_GREEN2} \\
+        \hline
+        \multirow{3}{*}{\texttt{MAN\_RED1\_GREEN2}} & \multirow{3}{*}{Red} & \multirow{3}{*}{Green} & \texttt{BTN\_2} pressed & \texttt{MAN\_RED1\_AMBER2} \\
+        \cline{4-5}
+         & & & \texttt{BTN\_3} pressed & \texttt{MAN\_ALL\_RED} \\
+        \cline{4-5}
+         & & & \texttt{BTN\_1} pressed & \texttt{TUN\_INIT} \\
+        \hline
+        \multirow{3}{*}{\texttt{MAN\_RED1\_AMBER2}} & \multirow{3}{*}{Red} & \multirow{3}{*}{Amber} & \texttt{BTN\_2} pressed & \texttt{MAN\_GREEN1\_RED2} \\
+        \cline{4-5}
+         & & & \texttt{BTN\_3} pressed & \texttt{MAN\_ALL\_RED} \\
+        \cline{4-5}
+         & & & \texttt{BTN\_1} pressed & \texttt{TUN\_INIT} \\
+        \hline
+        \multirow{3}{*}{\texttt{MAN\_GREEN1\_RED2}} & \multirow{3}{*}{Green} & \multirow{3}{*}{Red} & \texttt{BTN\_2} pressed & \texttt{MAN\_AMBER1\_RED2} \\
+        \cline{4-5}
+         & & & \texttt{BTN\_3} pressed & \texttt{MAN\_ALL\_RED} \\
+        \cline{4-5}
+         & & & \texttt{BTN\_1} pressed & \texttt{TUN\_INIT} \\
+        \hline
+        \multirow{3}{*}{\texttt{MAN\_AMBER1\_RED2}} & \multirow{3}{*}{Amber} & \multirow{3}{*}{Red} & \texttt{BTN\_2} pressed & \texttt{MAN\_RED1\_GREEN2} \\
+        \cline{4-5}
+         & & & \texttt{BTN\_3} pressed & \texttt{MAN\_ALL\_RED} \\
+        \cline{4-5}
+         & & & \texttt{BTN\_1} pressed & \texttt{TUN\_INIT} \\
+        \hline
+        \multirow{2}{*}{\texttt{MAN\_ALL\_RED}} & \multirow{2}{*}{Red} & \multirow{2}{*}{Red} & \texttt{BTN\_2} pressed (resume cycle) & \texttt{MAN\_RED1\_GREEN2} \\
+        \cline{4-5}
+         & & & \texttt{BTN\_1} pressed & \texttt{TUN\_INIT} \\
+        \hline
+    \end{tabularx}
+    \addtocounter{table}{-1}
+    
+    \caption{State transition table for Manual mode}
+    \label{tab:manual_fsm_table}
+\end{table}
 
-\subsubsection{Timing Adjustment Mode State Machine}
-Figure~\ref{fig:tuning_fsm} depicts the Timing Adjustment Mode state machine. After initializing draft copies of the current durations in \texttt{TUN\_INIT}, the user sequentially tunes the three light colors while both roads blink the active color at 2\,Hz via Timer~2. In each tuning state, \texttt{BTN\_2} increments the value (\texttt{+1}, clamped at 99\,s for Red/Green and 9\,s for Amber), \texttt{BTN\_3} decrements it (\texttt{-1}, clamped at 1\,s), \texttt{BTN\_4} saves the draft duration via a dedicated \texttt{*\_SAVE} state, and \texttt{BTN\_1} skips saving and advances to the next stage. Finally, \texttt{TUN\_AUTO\_BALANCE} automatically infers any unsaved duration to satisfy $T_{\text{Red}} = T_{\text{Green}} + T_{\text{Amber}}$, and \texttt{TUN\_VALIDATION} displays \texttt{VALID} (committing the new values) or \texttt{INVALID} (discarding changes) on the LCD for 1.5\,s before returning to \texttt{AUTO\_INIT}.
+\subsubsection{Timing Adjustment Mode Finite State Machine}
+Figure~\ref{fig:tuning_fsm} depicts the Timing Adjustment Mode finite state machine. After copying current durations into draft variables in \texttt{TUN\_INIT}, the user tunes Red (1 to 99 s), Amber (1 to 9 s), and Green (1 to 99 s) while both roads blink the active color at 2 Hz via Timer 2. In each tuning state, \texttt{BTN\_2} increments the value, \texttt{BTN\_3} decrements it, \texttt{BTN\_4} saves the draft value, and \texttt{BTN\_1} skips saving and moves to the next stage. Finally, \texttt{TUN\_AUTO\_BALANCE} infers any unedited duration to satisfy Red = Green + Amber, and \texttt{TUN\_VALIDATION} shows \texttt{VALID} or \texttt{INVALID} for 1.5 s before returning to \texttt{AUTO\_INIT}.
 
 \begin{figure}[H]
     \centering
-    \includegraphics[width=0.9\textwidth]{graphic/FSM_Tuning_Mode.png}
-    \caption{Timing adjustment mode state machine}
+    \includegraphics[width=1\textwidth]{graphic/FSM_Tuning_Mode.png}
+    \caption{Timing adjustment mode finite state machine}
     \label{fig:tuning_fsm}
 \end{figure}
 
-\noindent
-\begin{tabularx}{\textwidth}{|p{3.6cm}|p{2.3cm}|X|p{3.5cm}|}
-    \hline
-    \rowcolor{tableheader}
-    \textbf{State} & \textbf{Light Output} & \textbf{Event / Action} & \textbf{Next state} \\
-    \hline
-    \texttt{TUN\_INIT} & Red (Both) & Unconditional: copy \texttt{time\_*} to \texttt{draft\_*}, start 250\,ms blink Timer~2 & \texttt{TUN\_RED} \\
-    \hline
-    \texttt{TUN\_RED} & Red blink (2\,Hz) & \texttt{BTN\_2}/\texttt{BTN\_3}: adjust \texttt{temp\_val} $[1..99]$ \newline \texttt{BTN\_4}: save Red \newline \texttt{BTN\_1}: skip saving Red & \texttt{TUN\_RED} \newline \texttt{RED\_SAVE} \newline Next tuning stage \\
-    \hline
-    \texttt{TUN\_AMBER} & Amber blink (2\,Hz) & \texttt{BTN\_2}/\texttt{BTN\_3}: adjust \texttt{temp\_val} $[1..9]$ \newline \texttt{BTN\_4}: save Amber \newline \texttt{BTN\_1}: skip saving Amber & \texttt{TUN\_AMBER} \newline \texttt{AMBER\_SAVE} \newline Next tuning stage \\
-    \hline
-    \texttt{TUN\_GREEN} & Green blink (2\,Hz) & \texttt{BTN\_2}/\texttt{BTN\_3}: adjust \texttt{temp\_val} $[1..99]$ \newline \texttt{BTN\_4}: save Green \newline \texttt{BTN\_1}: skip saving Green & \texttt{TUN\_GREEN} \newline \texttt{GREEN\_SAVE} \newline \texttt{TUN\_AUTO\_BALANCE} \\
-    \hline
-    \texttt{TUN\_AUTO\_BALANCE} & Both OFF & Unconditional: derive unedited durations so $T_{\text{Red}} = T_{\text{Green}} + T_{\text{Amber}}$, verify bounds, start 1.5\,s Timer~0 & \texttt{TUN\_VALIDATION} \\
-    \hline
-    \texttt{TUN\_VALIDATION} & Both OFF & Valid: commit \texttt{draft\_*} to \texttt{time\_*}, show \texttt{VALID} \newline Invalid: keep old \texttt{time\_*}, show \texttt{INVALID} \newline Timer~0 timeout (1.5\,s) & \texttt{TUN\_VALIDATION} \newline \texttt{TUN\_VALIDATION} \newline \texttt{AUTO\_INIT} \\
-    \hline
-\end{tabularx}
+\begin{table}[H]
+    \centering
+    \renewcommand{\arraystretch}{1.2}
+    \begin{tabularx}{\textwidth}{|>{\raggedright\arraybackslash}p{3.7cm}|>{\raggedright\arraybackslash}p{3.1cm}|>{\raggedright\arraybackslash}X|>{\raggedright\arraybackslash}p{3.6cm}|}
+        \hline
+        \rowcolor{tableheader}
+        \textbf{State} & \textbf{Light Output} & \textbf{Event / Action} & \textbf{Next state} \\
+        \hline
+        \texttt{TUN\_INIT} & Red (Both) & Unconditional: copy \texttt{time\_*} to \texttt{draft\_*}, start Timer 2 & \texttt{TUN\_RED} \\
+        \hline
+        \multirow{3}{*}{\texttt{TUN\_RED}} & \multirow{3}{*}{Red blink (2 Hz)} & \texttt{BTN\_2} / \texttt{BTN\_3}: adjust \texttt{temp\_val} (1 to 99) & \texttt{TUN\_RED} \\
+        \cline{3-4}
+         & & \texttt{BTN\_4}: save Red duration & \texttt{RED\_SAVE} \\
+        \cline{3-4}
+         & & \texttt{BTN\_1}: skip saving Red & Next tuning stage \\
+        \hline
+        \multirow{3}{*}{\texttt{TUN\_AMBER}} & \multirow{3}{*}{Amber blink (2 Hz)} & \texttt{BTN\_2} / \texttt{BTN\_3}: adjust \texttt{temp\_val} (1 to 9) & \texttt{TUN\_AMBER} \\
+        \cline{3-4}
+         & & \texttt{BTN\_4}: save Amber duration & \texttt{AMBER\_SAVE} \\
+        \cline{3-4}
+         & & \texttt{BTN\_1}: skip saving Amber & Next tuning stage \\
+        \hline
+        \multirow{3}{*}{\texttt{TUN\_GREEN}} & \multirow{3}{*}{Green blink (2 Hz)} & \texttt{BTN\_2} / \texttt{BTN\_3}: adjust \texttt{temp\_val} (1 to 99) & \texttt{TUN\_GREEN} \\
+        \cline{3-4}
+         & & \texttt{BTN\_4}: save Green duration & \texttt{GREEN\_SAVE} \\
+        \cline{3-4}
+         & & \texttt{BTN\_1}: skip saving Green & \texttt{TUN\_AUTO\_BALANCE} \\
+        \hline
+        \texttt{TUN\_AUTO\_BALANCE} & Both OFF & Unconditional: derive unedited values (Red = Green + Amber), start 1.5 s Timer 0 & \texttt{TUN\_VALIDATION} \\
+        \hline
+        \multirow{3}{*}{\texttt{TUN\_VALIDATION}} & \multirow{3}{*}{Both OFF} & Valid: commit \texttt{draft\_*} to \texttt{time\_*}, show \texttt{VALID} & \texttt{TUN\_VALIDATION} \\
+        \cline{3-4}
+         & & Invalid: keep old \texttt{time\_*}, show \texttt{INVALID} & \texttt{TUN\_VALIDATION} \\
+        \cline{3-4}
+         & & Timer 0 timeout (1.5 s) & \texttt{AUTO\_INIT} \\
+        \hline
+    \end{tabularx}
+    \addtocounter{table}{-1}
+    \caption{State transition table for Timing Adjustment mode}
+    \label{tab:tuning_fsm_table}
+\end{table}
 
-\subsection{State Machine Implementation}
-The state machine logic is implemented in \texttt{fsm.c} (with state constants declared in \texttt{global.h} and prototypes in \texttt{fsm.h}). A strict layered separation is enforced: \texttt{fsm.c} contains \textbf{zero direct hardware register or STM32 HAL calls} (such as \texttt{HAL\_GPIO\_*} or \texttt{HAL\_I2C\_*}). Instead, all peripheral interactions are delegated to the supporting modules in Section~3.3 (\texttt{traffic\_light}, \texttt{button}, \texttt{software\_timer}, \texttt{dht20}, and \texttt{lcd}).
+\subsection{Finite State Machine Implementation}
+The finite state machine logic is implemented in \texttt{fsm.c} with state constants in \texttt{global.h} and prototypes in \texttt{fsm.h}. A strict layered separation is maintained: \texttt{fsm.c} contains zero direct hardware register or STM32 HAL calls, delegating all peripheral operations to \texttt{traffic\_light}, \texttt{button}, \texttt{software\_timer}, \texttt{dht20}, and \texttt{lcd}.
 
-\vspace{4pt}
-\noindent \textbf{Naming Conventions:}
+Naming Conventions:
 \begin{itemize}
-    \item \textbf{Files:} Lowercase \texttt{snake\_case} matching module responsibility (e.g., \texttt{software\_timer.c}, \texttt{traffic\_light.c}, \texttt{fsm.c}).
-    \item \textbf{States and Constants:} \texttt{UPPER\_SNAKE\_CASE} prefixed by operating mode (\texttt{SYS\_INIT}, \texttt{AUTO\_*}, \texttt{MAN\_*}, \texttt{TUN\_*}).
-    \item \textbf{Functions and Variables:} Lowercase \texttt{snake\_case} prefixed by module name for C drivers and state runners (\texttt{fsm\_automatic\_run()}, \texttt{traffic\_set()}, \texttt{count\_road1}), alongside \texttt{camelCase} for boolean button event queries (\texttt{isButtonPressed()}, \texttt{isButtonLongPressed()}).
+    \item Files: Lowercase \texttt{snake\_case} matching module responsibility.
+    \item States and Constants: \texttt{UPPER\_SNAKE\_CASE} prefixed by operating mode.
+    \item Functions and Variables: Lowercase \texttt{snake\_case} prefixed by module name for C drivers and state runners.
 \end{itemize}
 
-\begin{codebox}
-/* State machine dispatcher and Automatic Mode excerpt (fsm.c) */
-#include "fsm.h"
-#include "global.h"
-#include "software_timer.h"
-#include "button.h"
-#include "traffic_light.h"
-#include "lcd.h"
-#include "dht20.h"
-
-void fsm_run(void) {
-    // Global reset: pressing or holding USER_BUTTON (PC13) in any mode forces SYS_INIT
-    if (isButtonPressed(BTN_USER_RESET) || isButtonHeld(BTN_USER_RESET)) {
-        if (status != SYS_INIT) {
-            status = SYS_INIT;
-            lcd_clear();
-            lcd_need_update = 1;
-        }
-    }
-
-    fsm_automatic_run();
-    fsm_manual_run();
-    fsm_tuning_run();
-}
-
-void fsm_automatic_run(void) {
-    switch (status) {
-        case SYS_INIT:
-            time_red   = 5;
-            time_amber = 2;
-            time_green = 3;
-            traffic_set(1, RED);
-            traffic_set(2, RED);
-            if (!isButtonHeld(BTN_USER_RESET)) {
-                clear_all_button_flags();
-                status = AUTO_INIT;
-            }
-            break;
-
-        case AUTO_INIT:
-            traffic_set(1, RED);
-            traffic_set(2, GREEN);
-            count_road1 = (int)time_red;
-            count_road2 = (int)time_green;
-            setTimer(0, 1000);
-            clear_all_button_flags();
-            lcd_clear();
-            lcd_need_update = 1;
-            status = AUTO_RED1_GREEN2;
-            break;
-
-        case AUTO_RED1_GREEN2:
-            traffic_set(1, RED);
-            traffic_set(2, GREEN);
-            if (timer_flag[0] == 1) {
-                setTimer(0, 1000);
-                count_road1--;
-                count_road2--;
-                if (count_road2 <= 0) {
-                    status = AUTO_RED1_AMBER2;
-                    count_road2 = (int)time_amber;
-                    traffic_set(1, RED);
-                    traffic_set(2, AMBER);
-                }
-                lcd_need_update = 1;
-            }
-            auto_update_sensor_and_lcd();
-            if (isButtonPressed(0)) {
-                status = MAN_INIT;
-            }
-            break;
-        // Remaining phases (AUTO_RED1_AMBER2, AUTO_GREEN1_RED2, AUTO_AMBER1_RED2) follow identical structure
-        default:
-            break;
-    }
-}
-\end{codebox}
+\inputcode{Finite state machine implementation}{code/fsm_excerpt.c}

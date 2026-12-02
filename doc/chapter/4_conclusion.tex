@@ -3,31 +3,77 @@
 \subsection{Results}
 
 \noindent
-\begin{tabularx}{\textwidth}{|c|X|p{4.2cm}|p{3.2cm}|}
+\renewcommand{\arraystretch}{1.3}
+\begin{tabularx}{\textwidth}{|c|>{\raggedright\arraybackslash}p{4.0cm}|>{\centering\arraybackslash}p{2.0cm}|>{\raggedright\arraybackslash}X|}
     \hline
     \rowcolor{tableheader}
     \textbf{No.} & \textbf{Requirements} & \textbf{Status} & \textbf{Notes} \\
     \hline
-    1 & O(1) scheduler with complete Add/Delete/Update/Dispatch & [Complete / Partial / Not done] & {[...]} \\
+    1 & $O(1)$ scheduler with complete Add/\allowbreak Delete/\allowbreak Update/\allowbreak Dispatch & Complete & Sorted relative-delay array (\texttt{SCH\_MAX\_TASKS = 40}, 10\,ms \texttt{TIM2} tick); \texttt{SCH\_Update()} is strictly $O(1)$. \\
     \hline
-    2 & One-shot task support & {[...]} & {[...]} \\
+    2 & One-shot task support & Complete & Tasks with \texttt{Period = 0} run once and are removed; verified via \texttt{startup\_led2\_oneshot\_task} (\texttt{PC9}, 2\,s delay). \\
     \hline
-    3 & Automatic mode & {[...]} & {[...]} \\
+    3 & Automatic mode & Complete & 4-phase cycle with 1\,s countdown (\texttt{Timer 0}), default $5$\,s / $3$\,s / $2$\,s, and dual-road countdowns on LCD Row~1. \\
     \hline
-    4 & Manual mode & {[...]} & {[...]} \\
+    4 & Manual mode & Complete & Safe 4-phase stepping via Button~2, emergency all-red (\texttt{MAN\_ALL\_RED}) via Button~3, and state display on LCD. \\
     \hline
-    5 & Red -- Green -- Amber timing adjustment mode & {[...]} & {[...]} \\
+    5 & Red -- Green -- Amber timing adjustment mode & Complete & Sequential tuning with 2\,Hz LED blinking, single/long-press adjust, skip/save, auto-balance, and $T_{\text{Red}} = T_{\text{Amber}} + T_{\text{Green}}$ validation. \\
     \hline
-    6 & Temperature and humidity display on LCD & {[...]} & {[...]} \\
+    6 & Temperature and humidity display on LCD & Complete & Non-blocking 2-step \texttt{dht20\_read()} every 1\,s (2\,s full refresh); displays \texttt{T:xxC | H:xx\%} on LCD Row~2. \\
     \hline
-    7 & Hardware-independent state machines & {[...]} & {[...]} \\
+    7 & Hardware-independent state machines & Complete & \texttt{fsm.c} contains zero \texttt{HAL\_*} calls; all I/O goes through \texttt{traffic\_light}, \texttt{button}, \texttt{lcd}, \texttt{dht20}, and \texttt{software\_timer}. \\
     \hline
 \end{tabularx}
 
 \subsection{Limitations and Future Work}
-[Content]
+
+Despite fulfilling all functional and architectural requirements, the current implementation has several practical limitations:
+\begin{itemize}[leftmargin=*]
+    \item \textbf{Intersection safety during parameter tuning and local-only data input:} In Timing Adjustment mode, both roads blink the currently tuned light color at 2\,Hz---meaning both roads blink Green simultaneously during \texttt{TUN\_GREEN}---and all lights turn off during the 1.5\,s \texttt{TUN\_VALIDATION} phase. In a real intersection, blinking Green on both roads or blanking signals while updating configuration data is unsafe for drivers. Moreover, new timing data can only be entered locally via push buttons rather than transferred from an external controller.
+    \item \textbf{Limited user-friendliness and one-way navigation:} Mode and stage transitions are strictly unidirectional (\texttt{AUTOMATIC} $\rightarrow$ \texttt{MANUAL} $\rightarrow$ \texttt{TUNING} $\rightarrow$ \texttt{AUTOMATIC}) without a ``Back'' or ``Cancel'' option; exiting Manual mode back to Automatic mode requires stepping through all three Tuning stages (or pressing the \texttt{USER} reset button, which erases custom durations). In addition, Buttons~1--4 change roles across modes while the 16$\times$2 LCD can only display brief hints, and there is no audio feedback for button presses or invalid settings.
+    \item \textbf{Symmetric road durations and limited operating modes:} Road~1 and Road~2 share a single set of Red, Amber, and Green durations, and the system only supports standard Automatic, Manual, and Tuning modes without specialized real-world modes (such as a late-night yellow-only caution mode or adaptive modes based on live traffic conditions).
+    \item \textbf{Volatile timing configuration:} User-adjusted durations (\texttt{time\_red}, \texttt{time\_amber}, and \texttt{time\_green}) are stored only in SRAM; any power interruption or hardware reset restores the hardcoded default values ($5$\,s / $2$\,s / $3$\,s).
+    \item \textbf{Scheduler critical sections and idle power consumption:} Periodic task rescheduling in \texttt{SCH\_Dispatch\_Tasks()} modifies \texttt{SCH\_tasks\_G[]} in the main loop while \texttt{SCH\_Update()} accesses index~0 inside the \texttt{TIM2} ISR without interrupt masking, and the CPU busy-waits in \texttt{while(1)} between ticks.
+\end{itemize}
+
+Based on these limitations, future improvements include:
+\begin{itemize}[leftmargin=*]
+    \item \textbf{Fail-safe all-Red tuning and remote data transfer:} Keep both roads locked at steady \textbf{Red} throughout the tuning and validation process (displaying the tuned color and candidate value on the LCD only) so drivers remain safely stopped until valid new timing data arrives, and add \texttt{UART}/wireless communication to receive and apply timing updates remotely without manual button entry.
+    \item \textbf{More user-friendly interface and navigation:} Support direct ``Cancel/Exit to Auto'' (e.g., via a long press on Button~1) and ``Previous Stage'' navigation in Tuning mode, provide quick-select timing presets (Normal, Rush Hour, Night), upgrade to a larger OLED/graphical display or PC/web dashboard with clear on-screen menus, and add a piezo buzzer for button-click, error, and pedestrian audio feedback.
+    \item \textbf{Additional real-world and data-driven operating modes:} Introduce a \textbf{flashing-amber (yellow-only) mode} for late-night low-traffic hours or sensor faults, support asymmetric durations per road ($T_{\text{Red1}} = T_{\text{Green2}} + T_{\text{Amber2}}$ and $T_{\text{Red2}} = T_{\text{Green1}} + T_{\text{Amber1}}$), and add adaptive modes that dynamically adjust phase durations based on real-world traffic-density sensors, rush-hour schedules, or environmental data.
+    \item \textbf{Non-volatile parameter storage:} Persist validated timing configurations to the STM32F103RB internal Flash memory or an external EEPROM so custom schedules are retained across power cycles.
+    \item \textbf{Scheduler reliability and power optimization:} Protect queue insertions/deletions with brief critical sections, execute \texttt{\_\_WFI()} at the end of \texttt{SCH\_Dispatch\_Tasks()} to enter low-power sleep when idle, and enable the Independent Watchdog (\texttt{IWDG}) for fault recovery.
+\end{itemize}
 
 \subsection{Task Assignment and Contributions}
-\guide{Describe specifically each member's work; contribution percentages must match the table on the cover page and the commit history on GitHub.}
 
-[Content]
+The project workload was divided equally between the two team members across firmware development, FSM modeling, schematic design, and report writing:
+
+\begin{itemize}[leftmargin=*]
+    \item \textbf{Doan Anh Kiet:}
+    \begin{itemize}
+        \item \textbf{FSM Design:} Designed and drew the state machine diagrams in Draw.io (\texttt{FSM.drawio}, Automatic, Manual, and Tuning mode diagrams).
+        \item \textbf{Firmware Development:} Implemented the core embedded modules, including the $O(1)$ cooperative scheduler (\texttt{scheduler.c}), software timers (\texttt{software\_timer.c}), peripheral drivers (\texttt{traffic\_light.c}, \texttt{lcd.c}, \texttt{dht20.c}), and initial button and FSM logic.
+        \item \textbf{Documentation:} Wrote \textbf{Section~1} (\textit{Project Introduction}) and \textbf{Section~3} (\textit{Project Implementation}).
+    \end{itemize}
+
+    \item \textbf{Nguyen Thanh Luan:}
+    \begin{itemize}
+        \item \textbf{FSM Refinement \& Hardware Configuration:} Refined and fixed the full-system and mode FSMs (integrating \texttt{SYS\_INIT} global reset, \texttt{TUN\_AUTO\_BALANCE}, and \texttt{TUN\_VALIDATION}), exported the final FSM figures, and configured the pinout and Proteus schematic.
+        \item \textbf{Firmware Debugging \& Enhancement:} Fixed pin mappings and button ordering in \texttt{main.c} and \texttt{button.c}, implemented press-and-hold auto-repeat ($\ge 0.5$\,s), updated \texttt{fsm.c} to match the refined state transitions, and standardized English code comments.
+        \item \textbf{Documentation:} Wrote \textbf{Section~2} (\textit{Project Design}), \textbf{Section~4} (\textit{Conclusion}), and \textbf{Section~5} (\textit{Source Code Usage Guide}).
+    \end{itemize}
+\end{itemize}
+
+\noindent
+\renewcommand{\arraystretch}{1.3}
+\begin{tabularx}{\textwidth}{|c|>{\raggedright\arraybackslash}p{3.5cm}|>{\centering\arraybackslash}p{2.2cm}|>{\raggedright\arraybackslash}X|>{\centering\arraybackslash}p{2.3cm}|}
+    \hline
+    \rowcolor{tableheader}
+    \textbf{No.} & \textbf{Member Name} & \textbf{Student ID} & \textbf{Main Tasks} & \textbf{Contribution} \\
+    \hline
+    1 & Doan Anh Kiet & [Student ID] & Drawing FSM diagrams; coding core modules and drivers; writing Report Sections~1 and~3. & 100\% \\
+    \hline
+    2 & Nguyen Thanh Luan & 2452711 & Fixing and refining FSMs; debugging/fixing firmware and schematic; writing Report Sections~2, 4, and~5. & 100\% \\
+    \hline
+\end{tabularx}

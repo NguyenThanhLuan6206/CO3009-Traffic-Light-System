@@ -1,5 +1,13 @@
 # Fdb version 4
-["pdflatex"] 1796032181.82615 "d:/261/Microprocessors_Microcontrollers/assignment/CO3009-Traffic-Light-System/doc/main.tex" "main.pdf" "main" 1796032185.28547 0
+["bibtex main"] 1796100463.42856 "main.aux" "main.bbl" "main" 1796100468.4385 0
+  "./ref/references.bib" 1796095895 2427 84b80bb0aa43e705edb84887272dad39 ""
+  "C:/Users/Luan/AppData/Local/Programs/MiKTeX/bibtex/bst/bibtex/plain.bst" 1291864736 20613 bd3fbfa9f64872b81ac57a0dd2ed855f ""
+  "main.aux" 1796100466 10569 b45a17c892d1ef73c8a46d617ce0bfd8 "pdflatex"
+  (generated)
+  "main.bbl"
+  "main.blg"
+  (rewritten before read)
+["pdflatex"] 1796100463.9186 "d:/261/Microprocessors_Microcontrollers/assignment/CO3009-Traffic-Light-System/doc/main.tex" "main.pdf" "main" 1796100468.43954 0
   "C:/Users/Luan/AppData/Local/MiKTeX/fonts/map/pdftex/pdftex.map" 1796024801 89969 e95579120a3aa0ebc21d2737ca2ba701 ""
   "C:/Users/Luan/AppData/Local/MiKTeX/fonts/tfm/public/rsfs/rsfs10.tfm" 1796024806 688 37338d6ab346c2f1466b29e195316aa4 ""
   "C:/Users/Luan/AppData/Local/MiKTeX/miktex/data/le/pdftex/pdflatex.fmt" 1794748563 13406689 760c8b19bd7c3899074b272f7f42a987 ""
@@ -227,17 +235,19 @@
   "C:/Users/Luan/AppData/Local/Programs/MiKTeX/tex/latex/zref/zref-abspage.sty" 1790507212 2294 840ca847edaf2be963de3005b9031aad ""
   "C:/Users/Luan/AppData/Local/Programs/MiKTeX/tex/latex/zref/zref-base.sty" 1790507212 21018 955548352792464694c40798885ec82e ""
   "chapter/1_introduction.tex" 1796005831 1877 187de3fbde47274b514dcca8805f0e4f ""
-  "chapter/2_design.tex" 1796032180 21309 66f83ed7c1b087aea53e94b20174a95f ""
+  "chapter/2_design.tex" 1796100129 21234 520b4fddc2db3091a1f64c1f0e869852 ""
   "chapter/3_implementation.tex" 1796006035 7221 4a15dc241c628a26b536f2430e252f0b ""
-  "chapter/4_conclusion.tex" 1796005834 1054 1d5a937e475ce07abfcec2caee13e8f2 ""
-  "chapter/5_usage_guide.tex" 1796005836 1269 43e775bd95907a711a971c102b9c73f4 ""
+  "chapter/4_conclusion.tex" 1796100462 8733 b27c2e35875f85be254dc57a996ed3d8 ""
+  "chapter/5_usage_guide.tex" 1796094652 1608 70c087cd43b8158cf3723216c183f712 ""
   "codespace.sty" 1796005715 1987 5d2a62232c253a151a3974043db11204 ""
-  "d:/261/Microprocessors_Microcontrollers/assignment/CO3009-Traffic-Light-System/doc/main.tex" 1796011026 1626 f2109cda25855bd1707969101a4d8cb9 ""
+  "d:/261/Microprocessors_Microcontrollers/assignment/CO3009-Traffic-Light-System/doc/main.tex" 1796095956 1390 2feaf2dbba1ff23c2752b1898890ab10 ""
+  "graphic/FSM_Full_System.png" 1796100119 27403 5ebe8fcbff9b63a744e85d48bd5820d0 ""
   "hcmut-report.cls" 1796025348 7942 f6e90786c71167fb9a48b01a536e1edb ""
-  "main.aux" 1796032184 9967 28f7b6b5cf08f06db1d09d507dfeb2d9 "pdflatex"
-  "main.out" 1796032184 6982 53be30b9a190402626561a6f2c224f3c "pdflatex"
-  "main.tex" 1796011026 1626 f2109cda25855bd1707969101a4d8cb9 ""
-  "main.toc" 1796032184 3535 5c30d7000f138386f10916a959aa99b7 "pdflatex"
+  "main.aux" 1796100466 10569 b45a17c892d1ef73c8a46d617ce0bfd8 "pdflatex"
+  "main.bbl" 1796100463 1573 51a73824b12c3b6a3e9172e39b1ac0fa "bibtex main"
+  "main.out" 1796100467 6883 a9b1944c2a1890683944114709eb9f2e "pdflatex"
+  "main.tex" 1796095956 1390 2feaf2dbba1ff23c2752b1898890ab10 ""
+  "main.toc" 1796100467 3478 fa3c9d1bde882bcd53fc45596de103fa "pdflatex"
   (generated)
   "main.aux"
   "main.log"

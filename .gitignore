@@ -25,6 +25,25 @@ mx.scratch
 Backup Of *
 Last Loaded *
 
+# LaTeX build artifacts (doc/)
+*.aux
+*.bbl
+*.blg
+*.fdb_latexmk
+*.fls
+*.log
+*.out
+*.toc
+*.lof
+*.lot
+*.synctex.gz
+*.synctex(busy)
+*.xdv
+*.bcf
+*.run.xml
+# Uncomment if the compiled PDF should not be committed:
+# doc/main.pdf
+
 # OS / Editor files
 .DS_Store
 Thumbs.db

@@ -1,13 +1,13 @@
 # Fdb version 4
-["bibtex main"] 1796100463.42856 "main.aux" "main.bbl" "main" 1796100468.4385 0
+["bibtex main"] 1796193419.54934 "main.aux" "main.bbl" "main" 1796196356.22164 0
   "./ref/references.bib" 1796095895 2427 84b80bb0aa43e705edb84887272dad39 ""
   "C:/Users/Luan/AppData/Local/Programs/MiKTeX/bibtex/bst/bibtex/plain.bst" 1291864736 20613 bd3fbfa9f64872b81ac57a0dd2ed855f ""
-  "main.aux" 1796100466 10569 b45a17c892d1ef73c8a46d617ce0bfd8 "pdflatex"
+  "main.aux" 1796196354 11476 3b5de19ccce71559a8912c8a0d0049dd "pdflatex"
   (generated)
   "main.bbl"
   "main.blg"
   (rewritten before read)
-["pdflatex"] 1796100463.9186 "d:/261/Microprocessors_Microcontrollers/assignment/CO3009-Traffic-Light-System/doc/main.tex" "main.pdf" "main" 1796100468.43954 0
+["pdflatex"] 1796196345.98529 "d:/261/Microprocessors_Microcontrollers/assignment/CO3009-Traffic-Light-System/doc/main.tex" "main.pdf" "main" 1796196356.2232 0
   "C:/Users/Luan/AppData/Local/MiKTeX/fonts/map/pdftex/pdftex.map" 1796024801 89969 e95579120a3aa0ebc21d2737ca2ba701 ""
   "C:/Users/Luan/AppData/Local/MiKTeX/fonts/tfm/public/rsfs/rsfs10.tfm" 1796024806 688 37338d6ab346c2f1466b29e195316aa4 ""
   "C:/Users/Luan/AppData/Local/MiKTeX/miktex/data/le/pdftex/pdflatex.fmt" 1794748563 13406689 760c8b19bd7c3899074b272f7f42a987 ""
@@ -234,20 +234,24 @@
   "C:/Users/Luan/AppData/Local/Programs/MiKTeX/tex/latex/xkeyval/xkeyval.sty" 1656236919 4937 4ce600ce9bd4ec84d0250eb6892fcf4f ""
   "C:/Users/Luan/AppData/Local/Programs/MiKTeX/tex/latex/zref/zref-abspage.sty" 1790507212 2294 840ca847edaf2be963de3005b9031aad ""
   "C:/Users/Luan/AppData/Local/Programs/MiKTeX/tex/latex/zref/zref-base.sty" 1790507212 21018 955548352792464694c40798885ec82e ""
-  "chapter/1_introduction.tex" 1796005831 1877 187de3fbde47274b514dcca8805f0e4f ""
-  "chapter/2_design.tex" 1796100129 21234 520b4fddc2db3091a1f64c1f0e869852 ""
-  "chapter/3_implementation.tex" 1796006035 7221 4a15dc241c628a26b536f2430e252f0b ""
+  "chapter/1_introduction.tex" 1796193715 7862 fcf3d8b7d87ba46aad72e809ec616ff7 ""
+  "chapter/2_design.tex" 1796196342 21010 21120cef5629371d3febf02035b0ab73 ""
+  "chapter/3_implementation.tex" 1796193405 30211 dbaaa8168a1e593f7b54627e35653a0e ""
   "chapter/4_conclusion.tex" 1796100462 8733 b27c2e35875f85be254dc57a996ed3d8 ""
-  "chapter/5_usage_guide.tex" 1796094652 1608 70c087cd43b8158cf3723216c183f712 ""
+  "chapter/5_usage_guide.tex" 1796196342 1628 a1b6d06ddc16978502a3fa20c59a6e3a ""
   "codespace.sty" 1796005715 1987 5d2a62232c253a151a3974043db11204 ""
-  "d:/261/Microprocessors_Microcontrollers/assignment/CO3009-Traffic-Light-System/doc/main.tex" 1796095956 1390 2feaf2dbba1ff23c2752b1898890ab10 ""
+  "d:/261/Microprocessors_Microcontrollers/assignment/CO3009-Traffic-Light-System/doc/main.tex" 1796193516 1390 2feaf2dbba1ff23c2752b1898890ab10 ""
+  "graphic/FSM_Automatic_Mode.png" 1796093453 40953 7a72dad83275bc4d1defe51c63ad2ec5 ""
   "graphic/FSM_Full_System.png" 1796100119 27403 5ebe8fcbff9b63a744e85d48bd5820d0 ""
+  "graphic/FSM_Manual_Mode.png" 1796093502 56448 7ab7a815fac153d39098629299ec6a55 ""
+  "graphic/FSM_Tuning_Mode.png" 1796093695 84475 d635e433873abe0cc66776cb0dcf92d1 ""
+  "graphic/SYS_BLOCK_DIAGRAM.drawio.png" 1796193405 134012 018d8d9cb8a7fb018746408aa51e70fa ""
   "hcmut-report.cls" 1796025348 7942 f6e90786c71167fb9a48b01a536e1edb ""
-  "main.aux" 1796100466 10569 b45a17c892d1ef73c8a46d617ce0bfd8 "pdflatex"
-  "main.bbl" 1796100463 1573 51a73824b12c3b6a3e9172e39b1ac0fa "bibtex main"
-  "main.out" 1796100467 6883 a9b1944c2a1890683944114709eb9f2e "pdflatex"
-  "main.tex" 1796095956 1390 2feaf2dbba1ff23c2752b1898890ab10 ""
-  "main.toc" 1796100467 3478 fa3c9d1bde882bcd53fc45596de103fa "pdflatex"
+  "main.aux" 1796196354 11476 3b5de19ccce71559a8912c8a0d0049dd "pdflatex"
+  "main.bbl" 1796193420 1573 51a73824b12c3b6a3e9172e39b1ac0fa "bibtex main"
+  "main.out" 1796196354 6883 a9b1944c2a1890683944114709eb9f2e "pdflatex"
+  "main.tex" 1796193516 1390 2feaf2dbba1ff23c2752b1898890ab10 ""
+  "main.toc" 1796196354 3483 0d534791200c35a1a89485917fb45aac "pdflatex"
   (generated)
   "main.aux"
   "main.log"

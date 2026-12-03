@@ -2,20 +2,20 @@
 
 \subsection{Folder Structure}
 
-\begin{codebox}
+\begin{codebox}[columns=fixed,basicstyle=\color{codebasic}\ttfamily\footnotesize]
 CO3009-Traffic-Light-System/
 ├── Traffic_light/
 │   ├── Core/
-│   │   ├── Inc/     main.h, global.h, scheduler.h, software_timer.h,
-│   │   │            button.h, traffic_light.h, lcd.h, dht20.h, fsm.h, ...
-│   │   └── Src/     main.c, scheduler.c, software_timer.c, button.c,
-│   │                traffic_light.c, lcd.c, dht20.c, fsm.c, ...
-│   ├── Drivers/     CMSIS/, STM32F1xx_HAL_Driver/
-│   ├── Startup/     startup_sHardware Connectionstm32f103rbtx.s
+│   │   ├── Inc/          main.h, global.h, scheduler.h, software_timer.h,
+│   │   │                 button.h, traffic_light.h, lcd.h, dht20.h, fsm.h
+│   │   └── Src/          main.c, scheduler.c, software_timer.c, button.c,
+│   │                     traffic_light.c, lcd.c, dht20.c, fsm.c
+│   ├── Drivers/          CMSIS/, STM32F1xx_HAL_Driver/
+│   ├── Startup/          startup_stm32f103rbtx.s
 │   ├── Traffic_light.ioc
 │   └── Traffic_light_SCH.pdsprj
-├── doc/             main.tex, chapter/, graphic/, ref/, ...
-├── drawio/          FSM.drawio, FULL_SYS.drawio.xml, ...
+├── doc/                  main.tex, chapter/, code/, graphic/, ref/
+├── drawio/               FSM.drawio, *.xml, ...
 ├── COMMIT_RULE.md
 └── README.md
 \end{codebox}
@@ -23,12 +23,21 @@ CO3009-Traffic-Light-System/
 \subsection{Building and Flashing}
 \begin{enumerate}
     \item Clone the source code: \texttt{git clone} \linktext{https://github.com/NguyenThanhLuan6206/CO3009-Traffic-Light-System}
-    \item Open STM32CubeIDE $\rightarrow$ File $\rightarrow$ Open Projects from File System $\rightarrow$ select the project folder.
-    \item Check the configuration: board NUCLEO-F103RB, SYS $\rightarrow$ Debug: Serial Wire.
-    \item Build (Ctrl + B) and flash the program to the board (Run).
+    \item Open STM32CubeIDE $\rightarrow$ File $\rightarrow$ Open Projects from File System $\rightarrow$ select the \texttt{Traffic\_light/} subfolder (not the repository root).
+    \item Check the configuration in \texttt{Traffic\_light.ioc}: board NUCLEO-F103RB, SYS $\rightarrow$ Debug: Serial Wire. Connect all peripherals according to Table~\ref{tab:hw_connections}.
+    \item Build (\texttt{Ctrl + B}) and flash the program to the board (\texttt{Run}).
+    \item (Reference) \texttt{Traffic\_light/Traffic\_light\_SCH.pdsprj} is provided in Proteus solely as an external wiring schematic to illustrate hardware connections (not for simulation).
 \end{enumerate}
 
 \subsection{Operating Instructions}
-\guide{Describe how to operate the system after flashing: the startup state, and which buttons to press to switch modes and adjust durations. A demo video link may be included.}
+After flashing and powering on the XNUCLEO-F103RB board:
+\begin{enumerate}
+    \item \textbf{Startup \& Automatic Mode:} The system boots through \texttt{SYS\_INIT} (default durations: Red = 5\,s, Amber = 2\,s, Green = 3\,s) and automatically enters Automatic mode. LCD Row~1 displays the dual-road countdown timers and Row~2 displays real-time DHT20 temperature and humidity. Meanwhile, \texttt{USER\_LED1} (\texttt{PA5}) blinks every 500\,ms as the scheduler heartbeat and \texttt{USER\_LED2} (\texttt{PC9}) turns off after 2\,s (one-shot task).
+    \item \textbf{Manual Mode:} Press \texttt{BTN\_1} to switch from Automatic mode to Manual mode (\texttt{MODE: MANUAL}). Press \texttt{BTN\_2} to step through the four safe traffic light phases, or press \texttt{BTN\_3} at any time to force both roads to Red (\texttt{MAN\_ALL\_RED}); press \texttt{BTN\_2} to resume the manual cycle.
+    \item \textbf{Timing Adjustment Mode:} Press \texttt{BTN\_1} from Manual mode to enter Timing Adjustment mode (\texttt{TUN\_RED} $\rightarrow$ \texttt{TUN\_AMBER} $\rightarrow$ \texttt{TUN\_GREEN}). In each stage, click or hold ($\ge 0.5$\,s) \texttt{BTN\_2} / \texttt{BTN\_3} to increment or decrement the duration, press \texttt{BTN\_4} to save and advance, or press \texttt{BTN\_1} to skip saving. After the final stage, \texttt{TUN\_AUTO\_BALANCE} and \texttt{TUN\_VALIDATION} verify $T_{\text{Red}} = T_{\text{Amber}} + T_{\text{Green}}$ and display \texttt{VALID} (applying the new durations, e.g., Red = 7\,s, Amber = 3\,s, Green = 4\,s) or \texttt{INVALID} (preserving the previous valid durations) for 1.5\,s before returning to Automatic mode.
+    \item \textbf{Global Reset:} Press or hold the on-board \texttt{USER} button (\texttt{PC13}) in any mode to immediately set both roads to Red (\texttt{SYSTEM RESET}) and restore the default durations upon release.
+\end{enumerate}
 
-Demo video link (if any): [\linktext{https://...}]
+The demo video walks through the full operating flow: starting in Automatic mode, switching to Manual mode to cycle traffic phases and trigger the All-Red state, and entering Timing Adjustment mode to test both a valid configuration (Red = 7\,s, Amber = 3\,s, Green = 4\,s) and an invalid configuration.
+
+Demo video link: \linktext{https://drive.google.com/drive/folders/1IjSYVKN6daGuSCm1W14YDvXasx3iN-CS?usp=sharing}

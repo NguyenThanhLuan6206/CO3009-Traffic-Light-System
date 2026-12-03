@@ -14,12 +14,12 @@
         <mxCell id="4" edge="1" parent="1" source="6" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;defaultLabelBackgroundColor=page;" target="10" value="">
           <mxGeometry relative="1" as="geometry" />
         </mxCell>
-        <mxCell id="5" connectable="0" parent="4" style="edgeLabel;html=1;align=center;verticalAlign=middle;resizable=0;points=[];inheritText=1;defaultLabelBackgroundColor=page;" value="BTN1" vertex="1">
+        <mxCell id="5" connectable="0" parent="4" style="edgeLabel;html=1;align=center;verticalAlign=middle;resizable=0;points=[];inheritText=1;defaultLabelBackgroundColor=page;" value="USER released" vertex="1">
           <mxGeometry relative="1" x="-0.1501" y="1" as="geometry">
-            <mxPoint x="-3" y="1" as="offset" />
+            <mxPoint x="-3" y="-12" as="offset" />
           </mxGeometry>
         </mxCell>
-        <mxCell id="6" parent="1" style="rounded=1;whiteSpace=wrap;html=1;arcSize=12;fillColor=#f2f2f2;strokeColor=#222222;fontColor=#111111;fontStyle=1;fontSize=12;strokeWidth=1.5;" value="SYSTEM_INIT" vertex="1">
+        <mxCell id="6" parent="1" style="rounded=1;whiteSpace=wrap;html=1;arcSize=12;fillColor=#f2f2f2;strokeColor=#222222;fontColor=#111111;fontStyle=1;fontSize=12;strokeWidth=1.5;" value="SYS_INIT" vertex="1">
           <mxGeometry height="48" width="115" x="90" y="420" as="geometry" />
         </mxCell>
         <mxCell id="7" edge="1" parent="1" source="3" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;strokeWidth=1.4;strokeColor=#222222;endArrow=classic;endFill=1;" target="6" value="">
@@ -28,7 +28,7 @@
         <mxCell id="8" edge="1" parent="1" source="10" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;defaultLabelBackgroundColor=page;" target="12" value="">
           <mxGeometry relative="1" as="geometry" />
         </mxCell>
-        <mxCell id="9" connectable="0" parent="8" style="edgeLabel;html=1;align=center;verticalAlign=middle;resizable=0;points=[];inheritText=1;defaultLabelBackgroundColor=page;" value="BTN1" vertex="1">
+        <mxCell id="9" connectable="0" parent="8" style="edgeLabel;html=1;align=center;verticalAlign=middle;resizable=0;points=[];inheritText=1;defaultLabelBackgroundColor=page;" value="BTN_1" vertex="1">
           <mxGeometry relative="1" x="-0.0357" y="1" as="geometry">
             <mxPoint as="offset" />
           </mxGeometry>
@@ -36,13 +36,13 @@
         <mxCell id="10" parent="1" style="rounded=1;whiteSpace=wrap;html=1;arcSize=12;fillColor=#f2f2f2;strokeColor=#222222;fontColor=#111111;fontStyle=1;fontSize=12;strokeWidth=1.5;" value="AUTOMATIC" vertex="1">
           <mxGeometry height="48" width="115" x="295" y="420" as="geometry" />
         </mxCell>
-        <mxCell id="11" edge="1" parent="1" source="12" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;defaultLabelBackgroundColor=page;" target="14" value="BTN1">
+        <mxCell id="11" edge="1" parent="1" source="12" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;defaultLabelBackgroundColor=page;" target="14" value="BTN_1">
           <mxGeometry relative="1" as="geometry" />
         </mxCell>
         <mxCell id="12" parent="1" style="rounded=1;whiteSpace=wrap;html=1;arcSize=12;fillColor=#f2f2f2;strokeColor=#222222;fontColor=#111111;fontStyle=1;fontSize=12;strokeWidth=1.5;" value="MANUAL" vertex="1">
           <mxGeometry height="48" width="115" x="500" y="420" as="geometry" />
         </mxCell>
-        <mxCell id="13" edge="1" parent="1" source="14" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;entryX=0.5;entryY=1;entryDx=0;entryDy=0;defaultLabelBackgroundColor=page;curved=0;" target="10">
+        <mxCell id="13" edge="1" parent="1" source="14" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;entryX=0.5;entryY=1;entryDx=0;entryDy=0;defaultLabelBackgroundColor=page;curved=0;" target="10" value="Validation done (1.5 s)">
           <mxGeometry relative="1" x="0.5063" as="geometry">
             <Array as="points">
               <mxPoint x="762.5" y="500" />

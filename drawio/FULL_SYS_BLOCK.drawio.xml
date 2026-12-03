@@ -1,13 +1,218 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<mxfile host="app.diagrams.net">
-  <diagram name="Trang-1" id="R9S8c-WtYHVs1B6DmThR">
-    <mxGraphModel dx="1658" dy="468" grid="0" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="0" pageScale="1" pageWidth="827" pageHeight="1169" math="0" shadow="0">
+<mxfile host="app.diagrams.net" modified="2026-12-03T09:15:00.000Z" agent="Antigravity" version="24.0.0" type="device">
+  <diagram name="System Block Diagram" id="R9S8c-WtYHVs1B6DmThR">
+    <mxGraphModel dx="1420" dy="860" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="0" pageScale="1" pageWidth="1260" pageHeight="820" math="0" shadow="0">
       <root>
         <mxCell id="0" />
         <mxCell id="1" parent="0" />
-        <mxCell id="2" parent="1" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#FFFDF5;strokeColor=#9C7A3C;strokeWidth=1.5;dashed=1;dashPattern=6 4;align=left;verticalAlign=top;spacingLeft=14;spacingTop=8;fontSize=13;fontStyle=1;fontFamily=Helvetica;fontColor=#5C4314;" value="Driver / Module Layer (Peripheral Abstraction Modules)" vertex="1">
-          <mxGeometry height="148" width="1000" x="-451" y="484" as="geometry" />
+
+        <!-- Title -->
+        <mxCell id="title" value="SYSTEM BLOCK DIAGRAM" style="text;html=1;align=center;verticalAlign=middle;resizable=0;points=[];autosize=1;strokeColor=none;fillColor=none;fontSize=18;fontStyle=1;fontFamily=Helvetica;fontColor=#111111;" vertex="1" parent="1">
+          <mxGeometry x="480" y="10" width="280" height="30" as="geometry" />
         </mxCell>
+
+        <!-- ==================== LAYER 1: APPLICATION LAYER ==================== -->
+        <mxCell id="layer_app" value="Application Layer (Hardware-Independent FSMs &amp; Auxiliary Tasks)" style="rounded=1;arcSize=8;whiteSpace=wrap;html=1;fillColor=#F4F8FF;strokeColor=#4A6FA5;strokeWidth=1.5;dashed=1;dashPattern=6 4;align=left;verticalAlign=top;spacingLeft=14;spacingTop=8;fontSize=13;fontStyle=1;fontFamily=Helvetica;fontColor=#1B3A6B;" vertex="1" parent="1">
+          <mxGeometry x="140" y="50" width="960" height="148" as="geometry" />
+        </mxCell>
+
+        <mxCell id="fsm_auto" value="&lt;b&gt;FSM: Automatic Mode&lt;/b&gt;&lt;br&gt;&lt;font style=&quot;font-size: 10px;&quot;&gt;fsm_automatic_run()&lt;/font&gt;" style="rounded=1;arcSize=14;whiteSpace=wrap;html=1;fillColor=#DCEBFF;strokeColor=#4A6FA5;strokeWidth=1.2;fontSize=12;fontFamily=Helvetica;fontColor=#111111;" vertex="1" parent="1">
+          <mxGeometry x="160" y="84" width="200" height="48" as="geometry" />
+        </mxCell>
+
+        <mxCell id="fsm_man" value="&lt;b&gt;FSM: Manual Mode&lt;/b&gt;&lt;br&gt;&lt;font style=&quot;font-size: 10px;&quot;&gt;fsm_manual_run()&lt;/font&gt;" style="rounded=1;arcSize=14;whiteSpace=wrap;html=1;fillColor=#DCEBFF;strokeColor=#4A6FA5;strokeWidth=1.2;fontSize=12;fontFamily=Helvetica;fontColor=#111111;" vertex="1" parent="1">
+          <mxGeometry x="380" y="84" width="200" height="48" as="geometry" />
+        </mxCell>
+
+        <mxCell id="fsm_tun" value="&lt;b&gt;FSM: Timing Adjustment&lt;/b&gt;&lt;br&gt;&lt;font style=&quot;font-size: 10px;&quot;&gt;fsm_tuning_run()&lt;/font&gt;" style="rounded=1;arcSize=14;whiteSpace=wrap;html=1;fillColor=#DCEBFF;strokeColor=#4A6FA5;strokeWidth=1.2;fontSize=12;fontFamily=Helvetica;fontColor=#111111;" vertex="1" parent="1">
+          <mxGeometry x="600" y="84" width="200" height="48" as="geometry" />
+        </mxCell>
+
+        <mxCell id="fsm_dispatch" value="&lt;b&gt;Main FSM Dispatcher:&lt;/b&gt; &lt;font face=&quot;Courier New&quot;&gt;fsm_run()&lt;/font&gt; (Mode Switching &amp; Global Reset Handling)" style="rounded=1;arcSize=14;whiteSpace=wrap;html=1;fillColor=#DCEBFF;strokeColor=#4A6FA5;strokeWidth=1.2;fontSize=11;fontFamily=Helvetica;fontColor=#111111;" vertex="1" parent="1">
+          <mxGeometry x="160" y="146" width="640" height="36" as="geometry" />
+        </mxCell>
+
+        <mxCell id="aux_led" value="&lt;b&gt;Auxiliary LED Tasks&lt;/b&gt;&lt;br&gt;&lt;font style=&quot;font-size: 10px;&quot;&gt;Heartbeat (PA5) &amp; One-Shot (PC9)&lt;/font&gt;" style="rounded=1;arcSize=14;whiteSpace=wrap;html=1;fillColor=#DCEBFF;strokeColor=#4A6FA5;strokeWidth=1.2;fontSize=12;fontFamily=Helvetica;fontColor=#111111;" vertex="1" parent="1">
+          <mxGeometry x="840" y="84" width="240" height="58" as="geometry" />
+        </mxCell>
+
+        <!-- ==================== LAYER 2: SCHEDULER LAYER ==================== -->
+        <mxCell id="layer_sch" value="Scheduler Layer (Cooperative O(1) Time-Triggered Scheduler)" style="rounded=1;arcSize=10;whiteSpace=wrap;html=1;fillColor=#F4FBF5;strokeColor=#4D8B55;strokeWidth=1.5;dashed=1;dashPattern=6 4;align=left;verticalAlign=top;spacingLeft=14;spacingTop=8;fontSize=13;fontStyle=1;fontFamily=Helvetica;fontColor=#1F4E26;" vertex="1" parent="1">
+          <mxGeometry x="140" y="248" width="960" height="116" as="geometry" />
+        </mxCell>
+
+        <mxCell id="sch_update" value="&lt;b&gt;SCH_Update()&lt;/b&gt;&lt;br&gt;&lt;font style=&quot;font-size: 10px;&quot;&gt;O(1) Head Delay Decrement in ISR&lt;/font&gt;" style="rounded=1;arcSize=14;whiteSpace=wrap;html=1;fillColor=#D8F0DC;strokeColor=#4D8B55;strokeWidth=1.2;fontSize=12;fontFamily=Helvetica;fontColor=#111111;" vertex="1" parent="1">
+          <mxGeometry x="160" y="284" width="250" height="62" as="geometry" />
+        </mxCell>
+
+        <mxCell id="sch_queue" value="&lt;b&gt;Relative-Delay Sorted Task Queue&lt;/b&gt;&lt;br&gt;&lt;font style=&quot;font-size: 10px;&quot;&gt;SCH_Add_Task() / SCH_Delete_Task()&lt;/font&gt;" style="rounded=1;arcSize=14;whiteSpace=wrap;html=1;fillColor=#D8F0DC;strokeColor=#4D8B55;strokeWidth=1.2;fontSize=12;fontFamily=Helvetica;fontColor=#111111;" vertex="1" parent="1">
+          <mxGeometry x="470" y="284" width="290" height="62" as="geometry" />
+        </mxCell>
+
+        <mxCell id="sch_dispatch" value="&lt;b&gt;SCH_Dispatch_Tasks()&lt;/b&gt;&lt;br&gt;&lt;font style=&quot;font-size: 10px;&quot;&gt;Periodic &amp; One-Shot Execution&lt;/font&gt;" style="rounded=1;arcSize=14;whiteSpace=wrap;html=1;fillColor=#D8F0DC;strokeColor=#4D8B55;strokeWidth=1.2;fontSize=12;fontFamily=Helvetica;fontColor=#111111;" vertex="1" parent="1">
+          <mxGeometry x="820" y="284" width="260" height="62" as="geometry" />
+        </mxCell>
+
+        <!-- ==================== LAYER 3: DRIVER / MODULE LAYER ==================== -->
+        <mxCell id="layer_drv" value="Driver / Module Layer (Peripheral Abstraction Modules)" style="rounded=1;arcSize=10;whiteSpace=wrap;html=1;fillColor=#FFFDF5;strokeColor=#9C7A3C;strokeWidth=1.5;dashed=1;dashPattern=6 4;align=left;verticalAlign=top;spacingLeft=14;spacingTop=8;fontSize=13;fontStyle=1;fontFamily=Helvetica;fontColor=#5C4314;" vertex="1" parent="1">
+          <mxGeometry x="140" y="424" width="960" height="132" as="geometry" />
+        </mxCell>
+
+        <mxCell id="drv_button" value="&lt;b&gt;Button Module&lt;/b&gt;&lt;br&gt;&lt;font style=&quot;font-size: 10px;&quot;&gt;button.h / .c&lt;br&gt;3-Stage Debounce &amp; Hold&lt;/font&gt;" style="rounded=1;arcSize=14;whiteSpace=wrap;html=1;fillColor=#FFF3CE;strokeColor=#B5892D;strokeWidth=1.2;fontSize=12;fontFamily=Helvetica;fontColor=#111111;" vertex="1" parent="1">
+          <mxGeometry x="160" y="462" width="168" height="74" as="geometry" />
+        </mxCell>
+
+        <mxCell id="drv_timer" value="&lt;b&gt;Software Timer&lt;/b&gt;&lt;br&gt;&lt;font style=&quot;font-size: 10px;&quot;&gt;software_timer.h / .c&lt;br&gt;Non-Blocking Flag Timers&lt;/font&gt;" style="rounded=1;arcSize=14;whiteSpace=wrap;html=1;fillColor=#FFF3CE;strokeColor=#B5892D;strokeWidth=1.2;fontSize=12;fontFamily=Helvetica;fontColor=#111111;" vertex="1" parent="1">
+          <mxGeometry x="348" y="462" width="168" height="74" as="geometry" />
+        </mxCell>
+
+        <mxCell id="drv_traffic" value="&lt;b&gt;Traffic Light Module&lt;/b&gt;&lt;br&gt;&lt;font style=&quot;font-size: 10px;&quot;&gt;traffic_light.h / .c&lt;br&gt;2-Bit Dual-Road Control&lt;/font&gt;" style="rounded=1;arcSize=14;whiteSpace=wrap;html=1;fillColor=#FFF3CE;strokeColor=#B5892D;strokeWidth=1.2;fontSize=12;fontFamily=Helvetica;fontColor=#111111;" vertex="1" parent="1">
+          <mxGeometry x="536" y="462" width="168" height="74" as="geometry" />
+        </mxCell>
+
+        <mxCell id="drv_dht20" value="&lt;b&gt;DHT20 Driver&lt;/b&gt;&lt;br&gt;&lt;font style=&quot;font-size: 10px;&quot;&gt;dht20.h / .c&lt;br&gt;Temp &amp; Humidity Sensor&lt;/font&gt;" style="rounded=1;arcSize=14;whiteSpace=wrap;html=1;fillColor=#FFF3CE;strokeColor=#B5892D;strokeWidth=1.2;fontSize=12;fontFamily=Helvetica;fontColor=#111111;" vertex="1" parent="1">
+          <mxGeometry x="724" y="462" width="168" height="74" as="geometry" />
+        </mxCell>
+
+        <mxCell id="drv_lcd" value="&lt;b&gt;I2C LCD Driver&lt;/b&gt;&lt;br&gt;&lt;font style=&quot;font-size: 10px;&quot;&gt;lcd.h / .c&lt;br&gt;16x2 Auto-Detect Display&lt;/font&gt;" style="rounded=1;arcSize=14;whiteSpace=wrap;html=1;fillColor=#FFF3CE;strokeColor=#B5892D;strokeWidth=1.2;fontSize=12;fontFamily=Helvetica;fontColor=#111111;" vertex="1" parent="1">
+          <mxGeometry x="912" y="462" width="168" height="74" as="geometry" />
+        </mxCell>
+
+        <!-- ==================== LAYER 4: HARDWARE LAYER ==================== -->
+        <mxCell id="layer_hw" value="Hardware Layer (XNUCLEO-F103RB / STM32F103RB HAL)" style="rounded=1;arcSize=10;whiteSpace=wrap;html=1;fillColor=#F7F7F7;strokeColor=#666666;strokeWidth=1.5;dashed=1;dashPattern=6 4;align=left;verticalAlign=top;spacingLeft=14;spacingTop=8;fontSize=13;fontStyle=1;fontFamily=Helvetica;fontColor=#333333;" vertex="1" parent="1">
+          <mxGeometry x="140" y="616" width="960" height="126" as="geometry" />
+        </mxCell>
+
+        <mxCell id="hw_tim2" value="&lt;b&gt;TIM2 Hardware Timer&lt;/b&gt;&lt;br&gt;&lt;font style=&quot;font-size: 10px;&quot;&gt;10 ms Periodic Tick Interrupt&lt;br&gt;PSC = 7999, ARR = 9 (8 MHz HSI)&lt;/font&gt;" style="rounded=1;arcSize=14;whiteSpace=wrap;html=1;fillColor=#E5E5E5;strokeColor=#666666;strokeWidth=1.2;fontSize=12;fontFamily=Helvetica;fontColor=#111111;" vertex="1" parent="1">
+          <mxGeometry x="160" y="654" width="280" height="70" as="geometry" />
+        </mxCell>
+
+        <mxCell id="hw_gpio" value="&lt;b&gt;GPIO Peripherals&lt;/b&gt;&lt;br&gt;&lt;font style=&quot;font-size: 10px;&quot;&gt;Lights: D3&#x2013;D6 (PB3&#x2013;PB5, PB10)&lt;br&gt;Buttons: D7&#x2013;D10, PC13 | LEDs: PA5, PC9&lt;/font&gt;" style="rounded=1;arcSize=14;whiteSpace=wrap;html=1;fillColor=#E5E5E5;strokeColor=#666666;strokeWidth=1.2;fontSize=12;fontFamily=Helvetica;fontColor=#111111;" vertex="1" parent="1">
+          <mxGeometry x="460" y="654" width="310" height="70" as="geometry" />
+        </mxCell>
+
+        <mxCell id="hw_i2c" value="&lt;b&gt;I2C1 Bus (100 kHz)&lt;/b&gt;&lt;br&gt;&lt;font style=&quot;font-size: 10px;&quot;&gt;PB8 (SCL), PB9 (SDA)&lt;br&gt;DHT20 (0x38) | LCD (0x3E/0x27/0x3F)&lt;/font&gt;" style="rounded=1;arcSize=14;whiteSpace=wrap;html=1;fillColor=#E5E5E5;strokeColor=#666666;strokeWidth=1.2;fontSize=12;fontFamily=Helvetica;fontColor=#111111;" vertex="1" parent="1">
+          <mxGeometry x="790" y="654" width="290" height="70" as="geometry" />
+        </mxCell>
+
+        <!-- ==================== ARROWS & CONNECTIONS ==================== -->
+
+        <!-- 1. TIM2 -> SCH_Update (outer left channel x=50) -->
+        <mxCell id="edge_tim2_sch" value="10 ms ISR Tick" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#111111;strokeWidth=1.3;endArrow=classic;endFill=1;fontSize=10;fontFamily=Helvetica;labelBackgroundColor=#FFFFFF;" edge="1" parent="1" source="hw_tim2" target="sch_update">
+          <mxGeometry x="-0.05" relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="50" y="689" />
+              <mxPoint x="50" y="315" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+
+        <!-- 2. FSM Dispatcher -> Driver Layer (routed cleanly outside Scheduler Layer at x=105) -->
+        <mxCell id="edge_fsm_drv" value="FSM API Calls&#xa;(Lights, LCD, DHT20,&#xa;Timers, Buttons)" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#111111;strokeWidth=1.3;endArrow=classic;endFill=1;fontSize=10;fontFamily=Helvetica;labelBackgroundColor=#FFFFFF;exitX=0;exitY=0.5;exitDx=0;exitDy=0;entryX=0;entryY=0.35;entryDx=0;entryDy=0;" edge="1" parent="1" source="fsm_dispatch" target="layer_drv">
+          <mxGeometry x="-0.55" y="10" relative="1" as="geometry">
+            <mxPoint as="offset" />
+            <Array as="points">
+              <mxPoint x="105" y="164" />
+              <mxPoint x="105" y="470" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+
+        <!-- 3. SCH_Update -> Task Queue -->
+        <mxCell id="edge_upd_q" value="Decrement" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#111111;strokeWidth=1.3;endArrow=classic;endFill=1;fontSize=10;fontFamily=Helvetica;labelBackgroundColor=#FFFFFF;" edge="1" parent="1" source="sch_update" target="sch_queue">
+          <mxGeometry y="12" relative="1" as="geometry">
+            <mxPoint as="offset" />
+          </mxGeometry>
+        </mxCell>
+
+        <!-- 4. Task Queue -> SCH_Dispatch_Tasks -->
+        <mxCell id="edge_q_disp" value="RunMe = 1" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#111111;strokeWidth=1.3;endArrow=classic;endFill=1;fontSize=10;fontFamily=Helvetica;labelBackgroundColor=#FFFFFF;" edge="1" parent="1" source="sch_queue" target="sch_dispatch">
+          <mxGeometry y="12" relative="1" as="geometry">
+            <mxPoint as="offset" />
+          </mxGeometry>
+        </mxCell>
+
+        <!-- 5. SCH_Dispatch_Tasks <-> Main FSM Dispatcher (10 ms) -->
+        <mxCell id="edge_disp_fsm" value="Dispatch fsm_run() (10 ms)" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#111111;strokeWidth=1.3;startArrow=classic;startFill=1;endArrow=classic;endFill=1;fontSize=10;fontFamily=Helvetica;labelBackgroundColor=#FFFFFF;exitX=0.25;exitY=0;exitDx=0;exitDy=0;entryX=0.88;entryY=1;entryDx=0;entryDy=0;" edge="1" parent="1" source="sch_dispatch" target="fsm_dispatch">
+          <mxGeometry y="10" relative="1" as="geometry">
+            <mxPoint as="offset" />
+            <Array as="points">
+              <mxPoint x="885" y="224" />
+              <mxPoint x="723" y="224" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+
+        <!-- 6. SCH_Dispatch_Tasks <-> Auxiliary LED Tasks -->
+        <mxCell id="edge_disp_led" value="500 ms / 2000 ms Tasks" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#111111;strokeWidth=1.3;startArrow=classic;startFill=1;endArrow=classic;endFill=1;fontSize=10;fontFamily=Helvetica;labelBackgroundColor=#FFFFFF;exitX=0.58;exitY=0;exitDx=0;exitDy=0;entryX=0.55;entryY=1;entryDx=0;entryDy=0;" edge="1" parent="1" source="sch_dispatch" target="aux_led">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+
+        <!-- 7. SCH_Dispatch_Tasks -> Button Module -->
+        <mxCell id="edge_disp_btn" value="button_read() (10 ms)" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#111111;strokeWidth=1.3;endArrow=classic;endFill=1;fontSize=10;fontFamily=Helvetica;labelBackgroundColor=#FFFFFF;exitX=0.35;exitY=1;exitDx=0;exitDy=0;entryX=0.5;entryY=0;entryDx=0;entryDy=0;" edge="1" parent="1" source="sch_dispatch" target="drv_button">
+          <mxGeometry x="-0.05" y="8" relative="1" as="geometry">
+            <mxPoint as="offset" />
+            <Array as="points">
+              <mxPoint x="911" y="384" />
+              <mxPoint x="244" y="384" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+
+        <!-- 8. SCH_Dispatch_Tasks -> Software Timer -->
+        <mxCell id="edge_disp_tmr" value="timer_run() (10 ms)" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#111111;strokeWidth=1.3;endArrow=classic;endFill=1;fontSize=10;fontFamily=Helvetica;labelBackgroundColor=#FFFFFF;exitX=0.55;exitY=1;exitDx=0;exitDy=0;entryX=0.5;entryY=0;entryDx=0;entryDy=0;" edge="1" parent="1" source="sch_dispatch" target="drv_timer">
+          <mxGeometry x="-0.05" y="8" relative="1" as="geometry">
+            <mxPoint as="offset" />
+            <Array as="points">
+              <mxPoint x="963" y="404" />
+              <mxPoint x="432" y="404" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+
+        <!-- 9. GPIO Peripherals -> Button Module -->
+        <mxCell id="edge_gpio_btn" value="HAL_GPIO_ReadPin" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#111111;strokeWidth=1.3;endArrow=classic;endFill=1;fontSize=10;fontFamily=Helvetica;labelBackgroundColor=#FFFFFF;exitX=0.15;exitY=0;exitDx=0;exitDy=0;entryX=0.5;entryY=1;entryDx=0;entryDy=0;" edge="1" parent="1" source="hw_gpio" target="drv_button">
+          <mxGeometry y="10" relative="1" as="geometry">
+            <mxPoint as="offset" />
+            <Array as="points">
+              <mxPoint x="506" y="586" />
+              <mxPoint x="244" y="586" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+
+        <!-- 10. Traffic Light Module -> GPIO Peripherals -->
+        <mxCell id="edge_tl_gpio" value="HAL_GPIO_WritePin" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#111111;strokeWidth=1.3;endArrow=classic;endFill=1;fontSize=10;fontFamily=Helvetica;labelBackgroundColor=#FFFFFF;exitX=0.5;exitY=1;exitDx=0;exitDy=0;entryX=0.52;entryY=0;entryDx=0;entryDy=0;" edge="1" parent="1" source="drv_traffic" target="hw_gpio">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+
+        <!-- 11. DHT20 Driver <-> I2C1 Bus -->
+        <mxCell id="edge_dht_i2c" value="I2C Read/Write" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#111111;strokeWidth=1.3;startArrow=classic;startFill=1;endArrow=classic;endFill=1;fontSize=10;fontFamily=Helvetica;labelBackgroundColor=#FFFFFF;exitX=0.5;exitY=1;exitDx=0;exitDy=0;entryX=0.25;entryY=0;entryDx=0;entryDy=0;" edge="1" parent="1" source="drv_dht20" target="hw_i2c">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="808" y="586" />
+              <mxPoint x="862" y="586" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+
+        <!-- 12. I2C LCD Driver -> I2C1 Bus -->
+        <mxCell id="edge_lcd_i2c" value="I2C Transmit" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#111111;strokeWidth=1.3;endArrow=classic;endFill=1;fontSize=10;fontFamily=Helvetica;labelBackgroundColor=#FFFFFF;exitX=0.5;exitY=1;exitDx=0;exitDy=0;entryX=0.71;entryY=0;entryDx=0;entryDy=0;" edge="1" parent="1" source="drv_lcd" target="hw_i2c">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+
+        <!-- 13. Auxiliary LED Tasks -> GPIO Peripherals (routed cleanly around right & bottom, zero crossings) -->
+        <mxCell id="edge_led_gpio" value="Toggle PA5 / Reset PC9" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#111111;strokeWidth=1.3;endArrow=classic;endFill=1;fontSize=10;fontFamily=Helvetica;labelBackgroundColor=#FFFFFF;exitX=1;exitY=0.5;exitDx=0;exitDy=0;entryX=0.5;entryY=1;entryDx=0;entryDy=0;" edge="1" parent="1" source="aux_led" target="hw_gpio">
+          <mxGeometry x="-0.2" relative="1" as="geometry">
+            <mxPoint as="offset" />
+            <Array as="points">
+              <mxPoint x="1150" y="113" />
+              <mxPoint x="1150" y="772" />
+              <mxPoint x="615" y="772" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+
       </root>
     </mxGraphModel>
   </diagram>

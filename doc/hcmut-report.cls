@@ -150,11 +150,11 @@
 \newcommand{\reporttime}[1]{\renewcommand{\@reporttime}{#1}}
 
 \newcommand{\@memberrows}{%
-  1 & [Full name] & [Student ID] & [Group] & [Main tasks] & [..]\% \\
+  1 & [Full name] & [Student ID] & [Main tasks] & [..]\% \\
   \hline
-  2 & [Full name] & [Student ID] & [Group] & [Main tasks] & [..]\% \\
+  2 & [Full name] & [Student ID] & [Main tasks] & [..]\% \\
   \hline
-  3 & [Full name] & [Student ID] & [Group] & [Main tasks] & [..]\% \\
+  3 & [Full name] & [Student ID] & [Main tasks] & [..]\% \\
   \hline
 }
 \newcommand{\memberrows}[1]{\renewcommand{\@memberrows}{#1}}
@@ -192,7 +192,6 @@
     \begin{tabular}{@{}p{2.8cm}l@{}}
       \textbf{Instructor:} & \@instructor \\
       \textbf{Class:}      & \@classname \\
-      \textbf{Group:}      & \@groupname \\
     \end{tabular}
   \end{center}
 
@@ -200,10 +199,10 @@
   \noindent{\normalsize\bfseries\color{primarycolor} GROUP MEMBERS \par}
   \vspace{4pt}
   \noindent
-  \begin{tabularx}{\textwidth}{|c|l|c|c|X|c|}
+  \begin{tabularx}{\textwidth}{|c|l|c|X|c|}
     \hline
     \rowcolor{tableheader}
-    \textbf{No.} & \textbf{Full name} & \textbf{Student ID} & \textbf{Group} & \textbf{Responsibilities} & \textbf{Share} \\
+    \textbf{No.} & \textbf{Full name} & \textbf{Student ID} & \textbf{Responsibilities} & \textbf{Share} \\
     \hline
     \@memberrows
   \end{tabularx}
@@ -212,7 +211,7 @@
   \noindent{\normalsize\bfseries\color{primarycolor} PROJECT SOURCE CODE \par}
   \vspace{4pt}
   \noindent
-  \begin{tabularx}{\textwidth}{|p{5.2cm}|X|}
+  \begin{tabularx}{\textwidth}{|p{4cm}|X|}
     \hline
     \cellcolor{tableheader}\textbf{Project GitHub link} & \@githublink \\
     \hline
@@ -234,8 +233,6 @@
 % Custom Table of Contents matching template
 \newcommand{\maketoc}{%
   \noindent{\fontsize{16pt}{19.2pt}\selectfont\bfseries\color{primarycolor} TABLE OF CONTENTS \par}
-  \vspace{4pt}
-  \guide{Right-click the table of contents $\rightarrow$ Update Field $\rightarrow$ Update entire table to refresh the page numbers once the report is finished. Delete all [Guide] paragraphs (grey text) before exporting the PDF for submission.}
   \vspace{4pt}
   \@starttoc{toc}
   \clearpage

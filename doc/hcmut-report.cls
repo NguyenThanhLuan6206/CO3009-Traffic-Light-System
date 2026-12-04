@@ -192,6 +192,7 @@
     \begin{tabular}{@{}p{2.8cm}l@{}}
       \textbf{Instructor:} & \@instructor \\
       \textbf{Class:}      & \@classname \\
+      \textbf{Group:}      & \@groupname \\
     \end{tabular}
   \end{center}
 
@@ -199,10 +200,10 @@
   \noindent{\normalsize\bfseries\color{primarycolor} GROUP MEMBERS \par}
   \vspace{4pt}
   \noindent
-  \begin{tabularx}{\textwidth}{|c|l|c|X|c|}
+  \begin{tabularx}{\textwidth}{|c|l|c|c|X|c|}
     \hline
     \rowcolor{tableheader}
-    \textbf{No.} & \textbf{Full name} & \textbf{Student ID} & \textbf{Responsibilities} & \textbf{Share} \\
+    \textbf{No.} & \textbf{Full name} & \textbf{Student ID} & \textbf{Group} & \textbf{Responsibilities} & \textbf{Share} \\
     \hline
     \@memberrows
   \end{tabularx}
